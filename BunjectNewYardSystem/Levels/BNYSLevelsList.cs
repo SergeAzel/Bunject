@@ -145,6 +145,7 @@ namespace Bunject.NewYardSystem.Levels
     private static CustomDialogueObject ToCustomDialogueObject(LevelDialogue dialogue)
     {
       var result = ScriptableObject.CreateInstance<CustomDialogueObject>();
+      result.name = "BNYS::" + dialogue.Name;
       if (dialogue.Lines != null)
         result.DialogueLines = dialogue.Lines.ConvertAll(ToDialogueLine);
       result.RequiresBunnyToPassBeforePlaying = dialogue.RequiresBunnyToPassBeforePlaying;
@@ -163,12 +164,20 @@ namespace Bunject.NewYardSystem.Levels
       }
       result.ShouldForceTurnPaqueretteAtStart = dialogue.ShouldForceTurnPaqueretteAtStart;
       result.ForceTurnPaqueretteDirection = (Misc.Direction)dialogue.ForceTurnPaqueretteDirection;
+      result.ShouldPlayOnlyOncePerSave = dialogue.ShouldOnlyPlayOnce;
       return result;
     }
 
     private static DialogueLine ToDialogueLine(LevelDialogueLine line)
     {
-      return new CustomDialogueLine() { Headshot = line.Headshot, Content = line.Content };
+      return new CustomDialogueLine() { Headshot = line.Headshot, Content = line.Content, Tools = ToDialogueTools(line.Tools) };
+    }
+
+    private static DialogueTools ToDialogueTools(LevelTools tools)
+    {
+      if (tools == null)
+        return null;
+      return new DialogueTools() { Traps = tools.Traps, Pickaxes = tools.Pickaxes, Shovels = tools.Shovels, Carrots = tools.Carrots };
     }
 
     private static NPCDialogueObject ToNPCDialogueObject(LevelNPCDialogue dialogue)

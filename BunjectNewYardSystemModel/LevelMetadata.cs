@@ -98,10 +98,12 @@ namespace Bunject.NewYardSystem.Model
   {
     public string Headshot { get; set; }
     public string Content { get; set; }
+    public LevelTools Tools { get; set; } = new LevelTools();
   }
 
   public class LevelDialogue
   {
+    public string Name { get; set; }
     public List<LevelDialogueLine> Lines { get; set; }
 
     public bool RequiresBunnyToPassBeforePlaying { get; set; }
@@ -116,6 +118,8 @@ namespace Bunject.NewYardSystem.Model
 
     public bool ShouldForceTurnPaqueretteAtStart { get; set; }
     public Direction ForceTurnPaqueretteDirection { get; set; }
+
+    public bool ShouldOnlyPlayOnce { get; set; }
   }
 
   public class LevelNPCDialogue
