@@ -2,6 +2,7 @@
 using Bunburrows;
 using Bunject.Internal;
 using Bunject.Patches.BunburrowExtensionPatches;
+using Bunject.Progression;
 using Characters.Bunny.Data;
 using HarmonyLib;
 using Levels;
@@ -23,6 +24,16 @@ namespace Bunject.Patches.GeneralProgressionPatches
     private static void Postfix()
     {
       BunnyReleaser.NotifyReleased();
+    }
+  }
+
+  [HarmonyPatch(typeof(GeneralProgression), nameof(GeneralProgression.IsHerbeUnlocked), MethodType.Getter)]
+  internal class IsHerbeUnlockedPatch
+  {
+    private static void Postfix(GeneralProgression __instance, ref bool __result)
+    {
+      if (__instance.IsHerbeUnlockedEarly())
+        __result = true;
     }
   }
 

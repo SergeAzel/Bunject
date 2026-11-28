@@ -19,8 +19,10 @@ using Bunject.NewYardSystem.Levels.Web;
 using Bunject.NewYardSystem.Model;
 using Bunject.NewYardSystem.Resources;
 using Bunject.NewYardSystem.Utility;
+using Bunject.Progression;
 using Bunject.Tiling;
 using Characters.Bunny.Data;
+using Computer.Paquerette.Rules;
 using Dialogue;
 using HarmonyLib;
 using Levels;
@@ -159,9 +161,32 @@ namespace Bunject.NewYardSystem
         progression.HandleMapUnlock();
         progression.HandleSeenBootAnimation();
         progression.HandleHerbeDialoguePlayed("HerbeFoundInTemple"); // Prevents Hèrbe from going missing
+        progression.HandleElevatorUsed(); // lets the first elevator ride be skipped
 
         if (CurrentCustomWorld.TeleportAnywhereUnlocked)
           progression.HandleTeleportAnywhereUnlock();
+
+        progression.UnlockHerbeEarly();
+        progression.HandleHerbeDialoguePlayed("HerbeBackOnSurface");
+        progression.HandleHerbeDialoguePlayed("HerbeIntro");
+        progression.HandleOphelineDialoguePlayed("OphelinePostHerbeEncounter");
+        progression.HandleOphelineDialoguePlayed("OphelineHint");
+        progression.HandleOneShotDialoguePlayed("Hanger");
+        progression.HandleOneShotDialoguePlayed("Hanger2");
+        progression.HandleOneShotDialoguePlayed("HayStack");
+        progression.HandleOneShotDialoguePlayed("HayStack2");
+
+        progression.HandleWitnessedTrespassing();
+        progression.HandleWitnessedBunnyTrespassing();
+        progression.HandleAccidentallyFell();
+        progression.HandleBeenStuckOnALevel();
+        progression.HandleWitnessedAReproduction();
+        progression.HandleWitnessedExistingCoupleReunion();
+        progression.HandleWitnessedABunnyFall();
+        progression.HandleWitnessedABunnyGoingBackUp();
+        progression.HandleRuleConditionUnlocked(RuleUnlockCondition.Trespassing);
+        progression.HandleRuleConditionUnlocked(RuleUnlockCondition.PaqueretteTrespass);
+        progression.HandleRuleConditionUnlocked(RuleUnlockCondition.BunniesFallDown);
       }
     }
 
