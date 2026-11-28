@@ -28,10 +28,13 @@ namespace Bunject.Patches.OphelineComputerMapTabControllerPatches
     {
       MapContext.Instance?.Dispose();
 
-      var currentBurrow = GameManager.LevelStates.CurrentLevelState?.LevelIdentity.Bunburrow;
-      if (currentBurrow.HasValue && currentBurrow.Value.IsCustomBunburrow())
+      var mapBurrow = GameManager.LevelStates.CurrentLevelState?.LevelIdentity.Bunburrow;
+      if (!mapBurrow.HasValue || !mapBurrow.Value.IsCustomBunburrow())
+        mapBurrow = BunjectAPI.Forward.GetDefaultMapBunburrow(null);
+
+      if (mapBurrow.HasValue && mapBurrow.Value.IsCustomBunburrow())
       {
-        new MapContext(currentBurrow.Value);
+        new MapContext(mapBurrow.Value);
       }
     }
   }
@@ -45,8 +48,10 @@ namespace Bunject.Patches.OphelineComputerMapTabControllerPatches
     // Allow infinite map scroll
     internal static void Postfix(ref OphelineComputerMapTabController __instance)
     {
-      var currentBurrow = GameManager.LevelStates.CurrentLevelState?.LevelIdentity.Bunburrow;
-      if (currentBurrow.HasValue && currentBurrow.Value.IsCustomBunburrow() && firstTime)
+      if (!firstTime || MapContext.Instance == null)
+        return;
+
+      try
       {
         firstTime = false;
         var traverse = Traverse.Create(__instance);
@@ -55,7 +60,7 @@ namespace Bunject.Patches.OphelineComputerMapTabControllerPatches
         // Determine how far away the map is from the center burrow
         var mapScreenOffset = new Vector2(mapRectTransform.rect.xMin, mapRectTransform.rect.yMin);
         var selectorPosition = -mapRectTransform.anchoredPosition - mapScreenOffset - ComputerMapBuilder.InitialOffset;
-        var selectedBurrowCoords = new Vector2Int((int)(selectorPosition.x / 75f), (int)(selectorPosition.y / 45f));
+        var selectedBurrowCoords = new Vector2Int((int)(selectorPosition.x / ComputerMapBuilder.LevelPixelSize.x), (int)(selectorPosition.y / ComputerMapBuilder.LevelPixelSize.y));
         if (!selectedBurrowCoords.Equals(new Vector2Int(1, 1)) && BunburrowExtension.TryGetBunburrowFromMapIndex(selectedBurrowCoords, out var newBurrow))
         {
           // Seamlessly transition from one burrow to the next
@@ -89,7 +94,10 @@ namespace Bunject.Patches.OphelineComputerMapTabControllerPatches
           }
         }
       }
-      firstTime = true;
+      finally
+      {
+        firstTime = true;
+      }
     }
   }
 
@@ -99,8 +107,7 @@ namespace Bunject.Patches.OphelineComputerMapTabControllerPatches
     // Fix pin selector display in looping burrows
     internal static void Postfix(ref OphelineComputerMapTabController __instance)
     {
-      var currentBurrow = GameManager.LevelStates.CurrentLevelState?.LevelIdentity.Bunburrow;
-      if (currentBurrow.HasValue && currentBurrow.Value.IsCustomBunburrow())
+      if (MapContext.Instance != null)
       {
         var traverse = Traverse.Create(__instance);
         var mapRectTransform = traverse.Field<RectTransform>("mapRectTransform").Value;
@@ -108,7 +115,7 @@ namespace Bunject.Patches.OphelineComputerMapTabControllerPatches
 
         var mapScreenOffset = new Vector2(mapRectTransform.rect.xMin, mapRectTransform.rect.yMin);
         var selectorPosition = pinnedSelectorRectTransform.anchoredPosition + mapScreenOffset + ComputerMapBuilder.InitialOffset;
-        var pinBurrowCoords = new Vector2Int((int)(selectorPosition.x / 75f), (int)(selectorPosition.y / 45f));
+        var pinBurrowCoords = new Vector2Int((int)(selectorPosition.x / ComputerMapBuilder.LevelPixelSize.x), (int)(selectorPosition.y / ComputerMapBuilder.LevelPixelSize.y));
         if (pinBurrowCoords != new Vector2(1, 1))
         {
           // Move pin to center of map

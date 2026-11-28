@@ -23,6 +23,8 @@ namespace Bunject.Map
   /// </summary>
   internal class MapContext : IDisposable, IEnumerable<Bunburrows.Bunburrow>
   {
+    private const int MaxBurrowsPerDirection = 3;
+
     public static MapContext Instance { get; private set; }
 
     public Bunburrows.Bunburrow Bunburrow { get; private set; }
@@ -175,10 +177,9 @@ namespace Bunject.Map
       var results = new List<Bunburrows.Bunburrow>();
       var next = bunburrow;
       // Cap burrows in a direction to 3 to minimize lag
-      for (var i = 0; i < 3; i++)
+      for (var i = 0; i < MaxBurrowsPerDirection; i++)
       {
         results.Add(next);
-        var nextLevelsList = bunburrow.GetModBunburrow().GetLevels().AdjacentBunburrows[step];
 
         var maybeNext = GetNextBunburrow(next, step, burrowLookup);
         if (!maybeNext.HasValue)

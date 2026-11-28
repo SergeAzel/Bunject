@@ -177,6 +177,16 @@ namespace Bunject.NewYardSystem
 
     public void OnBunnyCapture(BunnyIdentity bunnyIdentity, bool wasHomeCapture) { }
 
+    public Bunburrow? GetDefaultMapBunburrow(Bunburrow? bunburrow)
+    {
+      if (CurrentCustomWorld == null)
+        return bunburrow;
+
+      var first = CurrentCustomWorld.Burrows.FirstOrDefault();
+      var burrow = BNYSModBurrows.FirstOrDefault(b => b.World == CurrentCustomWorld && b.LocalName == first?.Name);
+      return burrow != null ? burrow.ID.ToBunburrow() : bunburrow;
+    }
+
     public void OnPowerTile(PowerUnlockTile tile, LevelIdentity identity, Action dismiss)
     {
       if (!identity.Bunburrow.IsCustomBunburrow())

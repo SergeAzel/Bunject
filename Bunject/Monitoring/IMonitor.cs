@@ -29,5 +29,8 @@ namespace Bunject.Monitoring
     void OnPowerTile(PowerUnlockTile tile, LevelIdentity identity, Action dismiss);
 
     bool TryResolvePowerTileSprite(PowerUnlockTile tile, LevelIdentity identity, out TileBase sprite);
+
+    // Chained choice of the burrow the map shows when opened outside a custom burrow; null keeps the core map
+    Bunburrows.Bunburrow? GetDefaultMapBunburrow(Bunburrows.Bunburrow? bunburrow) => bunburrow;
   }
 }

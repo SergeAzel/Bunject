@@ -132,6 +132,15 @@ namespace Bunject.Internal
       sprite = null;
       return false;
     }
+
+    public Bunburrow? GetDefaultMapBunburrow(Bunburrow? bunburrow)
+    {
+      foreach (var bunjector in BunjectAPI.Monitors)
+      {
+        bunburrow = bunjector.GetDefaultMapBunburrow(bunburrow);
+      }
+      return bunburrow;
+    }
     #endregion
 
     #region ITileSource Implementation
