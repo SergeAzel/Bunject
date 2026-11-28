@@ -1,11 +1,11 @@
 ﻿using Bunburrows;
 using Bunject.Internal;
+using Bunject.Utility;
 using Characters.Bunny;
 using Characters.Bunny.Data;
 using HarmonyLib;
 using Levels;
 using System;
-using System.Runtime.CompilerServices;
 using UnityEngine;
 
 namespace Bunject.Patches.ReleasedBunnyControllerPatches
@@ -14,12 +14,20 @@ namespace Bunject.Patches.ReleasedBunnyControllerPatches
   {
     internal class Override
     {
-      //null = skip the animation
       public int? SpriteSheetID;
     }
 
-    //Absent = vanilla behaviour
-    internal static readonly ConditionalWeakTable<ReleasedBunnyController, Override> Overrides = new ConditionalWeakTable<ReleasedBunnyController, Override>();
+    internal static void SetSpriteSheetOverride(this ReleasedBunnyController controller, int? spriteSheetID)
+    {
+      controller.GetAttached<Override>().SpriteSheetID = spriteSheetID;
+    }
+
+    internal static bool TryGetSpriteSheetOverride(this ReleasedBunnyController controller, out int? spriteSheetID)
+    {
+      var found = controller.TryGetAttached<Override>(out var entry);
+      spriteSheetID = entry?.SpriteSheetID;
+      return found;
+    }
 
     internal static bool HasSprites(int spriteSheetID)
     {
@@ -56,12 +64,10 @@ namespace Bunject.Patches.ReleasedBunnyControllerPatches
         return;
 
       var resolved = ReleasedBunnySpriteSheets.Resolve(bunnyIdentity);
-      ReleasedBunnySpriteSheets.Overrides.Remove(__instance);
-      ReleasedBunnySpriteSheets.Overrides.Add(__instance, new ReleasedBunnySpriteSheets.Override { SpriteSheetID = resolved });
+      __instance.SetSpriteSheetOverride(resolved);
       if (resolved != null)
         return;
 
-      //No usable sprites - release it logically without the walk
       Debug.LogWarning($"[Bunject] No bunny sprites for released bunny '{bunnyIdentity.GetIdentityString()}' (sheet {bunnyIdentity.SpriteSheetID}); skipping its release animation.");
       try { bunniesReleaseAnimator?.NotifyBunnyInHole(__instance); }
       catch (Exception ex) { Debug.LogError(ex); }
@@ -74,10 +80,9 @@ namespace Bunject.Patches.ReleasedBunnyControllerPatches
   {
     private static bool Prefix(ReleasedBunnyController __instance, SpriteRenderer ___spriteRenderer)
     {
-      if (!ReleasedBunnySpriteSheets.Overrides.TryGetValue(__instance, out var entry))
+      if (!__instance.TryGetSpriteSheetOverride(out var sheet))
         return true;
 
-      var sheet = entry.SpriteSheetID;
       if (sheet == null || !GameManager.IsReady || ___spriteRenderer == null || ___spriteRenderer.sprite == null)
         return false;
 
