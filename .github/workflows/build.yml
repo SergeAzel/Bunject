@@ -10,7 +10,24 @@ on:
       - main
 
 jobs:
+  # Fork PRs don't get secrets, so steamcmd can't log in - skip the build rather than fail it
+  check-steam:
+    runs-on: ubuntu-latest
+    outputs:
+      has-steam: ${{ steps.check.outputs.has-steam }}
+    steps:
+      - id: check
+        env:
+          HAS_STEAM: ${{ secrets.STEAM_ACCOUNT != '' && vars.STEAM_APP_ID != '' }}
+        run: |
+          echo "has-steam=$HAS_STEAM" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_STEAM" != "true" ]; then
+            echo "::notice title=Build skipped::No Steam secrets (fork PR), so the game can't be downloaded to build against."
+          fi
+
   build:
+    needs: check-steam
+    if: ${{ needs.check-steam.outputs.has-steam == 'true' }}
     runs-on: windows-latest
     permissions: write-all
     outputs:
