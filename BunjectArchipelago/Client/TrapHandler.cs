@@ -1,4 +1,5 @@
 ﻿using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
+using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 using Audio;
 using Bunject.Archipelago.Archipelago;
@@ -37,7 +38,9 @@ namespace Bunject.Archipelago.Client
 
       modBunburrow = ElevatorTrapBunburrow.Instance;
 
-      int? maybeDepth = dataStorageHelper[nameof(ArchipelagoOptions.elevator_trap_depth)];
+      int? maybeDepth = dataStorageHelper[Scope.Slot, nameof(ArchipelagoOptions.elevator_trap_depth)];
+      if (maybeDepth == null)
+        maybeDepth = dataStorageHelper[nameof(ArchipelagoOptions.elevator_trap_depth)];
       lastElevatorTrapDepth = maybeDepth ?? client.Options.elevator_trap_depth;
     }
 
@@ -131,7 +134,7 @@ namespace Bunject.Archipelago.Client
     {
       lastElevatorTrapDepth += client.Options.elevator_trap_increment;
 
-      dataStorageHelper[nameof(ArchipelagoOptions.elevator_trap_depth)] = lastElevatorTrapDepth;
+      dataStorageHelper[Scope.Slot, nameof(ArchipelagoOptions.elevator_trap_depth)] = lastElevatorTrapDepth;
 
       return lastElevatorTrapDepth;
     }
