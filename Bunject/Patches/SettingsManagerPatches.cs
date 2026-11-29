@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using Bunject.Internal;
+using HarmonyLib;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +13,7 @@ namespace Bunject.Patches.SettingsManagerPatches
   {
     private static void Postfix()
     {
+      BurningTileFallback.FillMissingFlames();
       BunjectAPI.Forward.OnAssetsLoaded();
     }
   }
