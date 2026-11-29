@@ -24,6 +24,8 @@ namespace Bunject.NewYardSystem.Levels
     public List<Burrow> Burrows => Config.Burrows;
     public List<SurfaceEntry> SurfaceEntries => Config.SurfaceEntries;
 
+    public List<BNYSModBunburrowBase> ModBurrows { get; set; }
+
     public List<LevelObject> GeneratedSurfaceLevels { get; set; }
 
     private GameCompatibility? compatibility;

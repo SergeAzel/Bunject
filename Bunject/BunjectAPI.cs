@@ -58,6 +58,11 @@ namespace Bunject
       BunburrowManager.RegisterElevator(bunburrowID, depth);
     }
 
+    public static void SetBunburrowOrder(IEnumerable<IModBunburrow> modBunburrows)
+    {
+      BunburrowManager.SetBurrowOrder(modBunburrows);
+    }
+
     public static void ClearRegisters()
     {
       BunburrowManager.ClearRegisters();

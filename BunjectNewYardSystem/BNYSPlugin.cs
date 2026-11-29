@@ -55,8 +55,6 @@ namespace Bunject.NewYardSystem
     public static string inlineDirectory = Path.Combine(rootDirectory, "BNYS");
 
     private List<BNYSWorld> CustomWorlds;
-    private List<IModBunburrow> AllModBurrows;
-    private List<BNYSModBunburrowBase> BNYSModBurrows;
 
     public new ManualLogSource Logger => base.Logger;
 
@@ -67,10 +65,6 @@ namespace Bunject.NewYardSystem
     public void Awake()
     {
       Logger.LogInfo($"Bunject New Yard System [BNYS] Plugin Awakened. v{pluginVersion}");
-
-      // Get cached worlds first - to preserve registration order (which preserves IDs generated)
-      // Not the most elegant solution, but I'm just trying to get it functional for now.
-      var cache = new CustomBunburrowCache();
 
       try
       {
@@ -85,58 +79,8 @@ namespace Bunject.NewYardSystem
         return;
       }
 
-      var modBunburrows = new List<IModBunburrow>();
-
       if (CustomWorlds.Count > 0)
       {
-        Logger.LogInfo("Initial Load - Building Cached Burrows!");
-
-        foreach (var cachedBurrow in cache.CustomBurrows)
-        {
-          var burrowModel = CustomWorlds.Where(cw => cachedBurrow.World == cw.Title || string.IsNullOrEmpty(cachedBurrow.World))
-            .SelectMany(cw => cw.Burrows).FirstOrDefault(b => b.Name == cachedBurrow.Name);
-
-          var customWorld = CustomWorlds.FirstOrDefault(cw => cw.Burrows.Contains(burrowModel));
-          if (burrowModel != null)
-          {
-            Logger.LogInfo($"Cached Burrow : {burrowModel.Name} found!");
-
-            cachedBurrow.World = customWorld.Title;
-            cachedBurrow.Prefix = customWorld.Prefix;
-            cachedBurrow.Indicator = burrowModel.Indicator; //update cached indicator if needed
-
-            modBunburrows.Add(customWorld.GenerateBunburrow(this, burrowModel.Name)); //   new BNYSModBunburrow(this, customWorld, burrowModel));
-          }
-          else
-          {
-            Logger.LogInfo($"Cached Burrow : {cachedBurrow.Name} NOT found!");
-            // assume levelpack was removed... register it for save file's sake
-            modBunburrows.Add(new BNYSLostBunburrow(cachedBurrow));
-          }
-        }
-
-        Logger.LogInfo("Initial Load - Building Uncached Burrows!");
-
-        foreach (var burrow in CustomWorlds.SelectMany(cw => cw.Burrows))
-        {
-          var customWorld = CustomWorlds.FirstOrDefault(cw => cw.Burrows.Contains(burrow));
-          var cachedBurrow = cache.CustomBurrows.FirstOrDefault(cb => cb.Name == burrow.Name && (cb.World == customWorld.Title || string.IsNullOrEmpty(cb.World)));
-          if (cachedBurrow == null)
-          {
-            Logger.LogInfo($"Uncached Burrow : {burrow.Name} built!");
-            var newBurrow = customWorld.GenerateBunburrow(this, burrow.Name);
-            modBunburrows.Add(newBurrow);
-            cache.CacheBunburrow(newBurrow);
-          }
-        }
-
-        cache.SaveCache();
-
-        AllModBurrows = modBunburrows.ToList();
-        BNYSModBurrows = modBunburrows.OfType<BNYSModBunburrowBase>().ToList();
-
-        LinkLevelLists(BNYSModBurrows);
-
         BunjectAPI.RegisterPlugin(this);
 
         Logger.LogInfo("Initial Load Finished!");
@@ -209,7 +153,7 @@ namespace Bunject.NewYardSystem
         return bunburrow;
 
       var first = CurrentCustomWorld.Burrows.FirstOrDefault();
-      var burrow = BNYSModBurrows.FirstOrDefault(b => b.World == CurrentCustomWorld && b.LocalName == first?.Name);
+      var burrow = CurrentCustomWorld.ModBurrows?.FirstOrDefault(b => b.LocalName == first?.Name);
       return burrow != null ? burrow.ID.ToBunburrow() : bunburrow;
     }
 
@@ -563,7 +507,7 @@ namespace Bunject.NewYardSystem
 
       try
       {
-        ExtendedSurfaceLevelGenerator.CreateSurfaceLevels(world, BNYSModBurrows.Where(b => b.World == world).ToList(), previous);
+        ExtendedSurfaceLevelGenerator.CreateSurfaceLevels(world, world.ModBurrows, previous);
       }
       catch (Exception e)
       {
@@ -586,6 +530,38 @@ namespace Bunject.NewYardSystem
     private void PatchLevelAsEndcap(LevelObject endcapLevel)
     {
       Traverse.Create(endcapLevel).Field("specificBackground").SetValue(SurfaceBurrowsPatch.EndingBackground);
+    }
+
+    private List<BNYSModBunburrowBase> BuildBurrows(BNYSWorld world)
+    {
+      var cache = new CustomBunburrowCache();
+      var burrows = new List<BNYSModBunburrowBase>();
+
+      foreach (var cachedBurrow in cache.CustomBurrows.Where(cb => cb.World == world.Title || string.IsNullOrEmpty(cb.World)))
+      {
+        var burrowModel = world.Burrows.FirstOrDefault(b => b.Name == cachedBurrow.Name);
+        if (burrowModel == null || burrows.Any(b => b.BurrowModel == burrowModel))
+          continue;
+
+        cachedBurrow.World = world.Title;
+        cachedBurrow.Prefix = world.Prefix;
+        cachedBurrow.Indicator = burrowModel.Indicator;
+
+        burrows.Add(world.GenerateBunburrow(this, burrowModel.Name));
+      }
+
+      foreach (var burrowModel in world.Burrows.Where(m => !burrows.Any(b => b.BurrowModel == m)).ToList())
+      {
+        var burrow = world.GenerateBunburrow(this, burrowModel.Name);
+        burrows.Add(burrow);
+        cache.CacheBunburrow(burrow);
+      }
+
+      cache.SaveCache();
+
+      LinkLevelLists(burrows);
+
+      return burrows;
     }
 
     private void LinkLevelLists(List<BNYSModBunburrowBase> burrows)
@@ -723,19 +699,20 @@ namespace Bunject.NewYardSystem
         // TODO replace this behavior - its outdated
         SurfaceBurrowsPatch.PatchSurfaceBurrows(AssetsManager.SurfaceRightLevel, null);
 
-        // Ensure our bunburrows are registered.
-        foreach (var bunburrow in BNYSModBurrows.Where(b => b.World == world))
+        if (world.ModBurrows == null)
+          world.ModBurrows = BuildBurrows(world);
+
+        foreach (var bunburrow in world.ModBurrows)
         {
           BunjectAPI.RegisterBunburrow(bunburrow);
 
-          if (bunburrow is BNYSModBunburrowBase bnysBurrow)
+          foreach (var elevatorDepth in bunburrow.BurrowModel.ElevatorDepths)
           {
-            foreach (var elevatorDepth in bnysBurrow.BurrowModel.ElevatorDepths)
-            {
-              BunjectAPI.RegisterElevator(bunburrow.ID, elevatorDepth);
-            }
+            BunjectAPI.RegisterElevator(bunburrow.ID, elevatorDepth);
           }
         }
+
+        BunjectAPI.SetBunburrowOrder(world.ModBurrows.OrderBy(b => world.Burrows.FindIndex(m => m.Name == b.LocalName)));
 
         //Now do our surface generation if it hasn't been done.
         GenerateSurfaceLevels(world);
@@ -749,6 +726,7 @@ namespace Bunject.NewYardSystem
         Debug.LogException(ex);
 
         CurrentCustomWorld = null;
+        BunjectAPI.ClearRegisters();
         BunjectAPI.CancelLoadingScreen();
       }
     }

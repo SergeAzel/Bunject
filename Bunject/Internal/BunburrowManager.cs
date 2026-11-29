@@ -53,9 +53,17 @@ namespace Bunject.Internal
         burrow.Elevators.Add(depth);
     }
 
+    internal static void SetBurrowOrder(IEnumerable<IModBunburrow> modBunburrows)
+    {
+      var ordered = modBunburrows.Select(mb => Bunburrows.FirstOrDefault(bb => bb.ModBunburrow == mb)).Where(bb => bb != null).ToList();
+      var slots = ordered.Select(bb => bb.ComparisonIndex).OrderBy(i => i).ToList();
+      for (var i = 0; i < ordered.Count; i++)
+        ordered[i].ComparisonIndex = slots[i];
+    }
+
     internal static void ClearRegisters()
     {
-      instance.FullReset();
+      instance?.FullReset();
     }
 
     internal void FullReset()
