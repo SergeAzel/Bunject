@@ -87,7 +87,7 @@ namespace Bunject.Archipelago
         var levelString = identity.Bunburrow.ToIndicator() + "-" + identity.Depth;
         if (!ArchipelagoClient.HasToolsForLevel(levelString))
         {
-          return LevelLocker.AppendLock(title);
+          return LevelLocker.AppendLock(title, identity, useWhite);
         }
       }
       return title;

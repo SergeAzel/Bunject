@@ -27,15 +27,18 @@ namespace Bunject.Archipelago
       return result;
     }
 
-    public static string AppendLock(string levelTitle)
+    public static string AppendLock(string levelTitle, LevelIdentity identity, bool useWhite)
     {
-      var idx = levelTitle.LastIndexOf(">");
-      if (idx > 0)
-      {
-        return levelTitle.Substring(0, idx + 1) + " [LOCKED]";
-      }
+      var lineBreak = levelTitle.IndexOf('\n');
+      var extraLines = lineBreak >= 0 ? levelTitle.Substring(lineBreak) : "";
+      var firstLine = lineBreak >= 0 ? levelTitle.Substring(0, lineBreak) : levelTitle;
 
-      return levelTitle.Split(' ')[0] + " [LOCKED]";
+      if (identity.Depth <= 0 || GameManager.ElevatorController.IsElevating)
+        return firstLine.Split(' ')[0] + " [LOCKED]" + extraLines;
+
+      // Built from scratch, since level names can contain '>' and break any attempt to cut the name off the title
+      var bunnies = Traverse.Create(typeof(LevelIndicatorGenerator)).Method("GenerateBunniesStringForLevelIndicator", useWhite).GetValue<string>();
+      return LevelIndicatorGenerator.GetShortLevelIndicator() + bunnies + " [LOCKED]" + extraLines;
     }
   }
 }
