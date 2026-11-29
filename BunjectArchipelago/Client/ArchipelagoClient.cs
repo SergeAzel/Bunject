@@ -39,6 +39,8 @@ namespace Bunject.Archipelago.Archipelago
     public Dictionary<string, int> AllItemsFound = new Dictionary<string, int>();
     private TrapHandler trapHandler;
 
+    private readonly HashSet<long> capturedLocations = new HashSet<long>();
+
     public bool GoalAchieved { get; private set; } = false;
 
 
@@ -49,11 +51,20 @@ namespace Bunject.Archipelago.Archipelago
       var loginResult = client.connection.Open();
       if (!(loginResult is LoginSuccessful successful))
       {
-        ArchipelagoConsole.LogMessage($"Failed to Connect: {loginResult}");
+        ArchipelagoConsole.LogMessage($"Failed to Connect: {ArchipelagoConnection.Describe(loginResult)}");
         return null;
       }
 
-      client.Start(successful);
+      try
+      {
+        client.Start(successful);
+      }
+      catch
+      {
+        client.Dispose();
+        throw;
+      }
+
       return client;
     }
 
@@ -105,7 +116,10 @@ namespace Bunject.Archipelago.Archipelago
 
       var service = session.CreateDeathLinkService();
       service.OnDeathLinkReceived += OnDeathLinkReceived;
-      service.EnableDeathLink();
+
+      //Adding the tag sends with a blocking call, which never returns if the socket died first
+      if (!Task.Run(() => service.EnableDeathLink()).Wait(TimeSpan.FromSeconds(5)))
+        throw new TimeoutException("Timed out enabling death link.");
     }
 
     private void OnDeathLinkReceived(DeathLink deathLink)
@@ -128,39 +142,45 @@ namespace Bunject.Archipelago.Archipelago
 
     public void NotifyBunnyCaptured(string bunny)
     {
-      var session = connection.Session;
-      var locationId = session.Locations.GetLocationIdFromName(GameName, bunny);
-
+      var locationId = connection.Session.Locations.GetLocationIdFromName(GameName, bunny);
       if (locationId != -1)
       {
-        session.Locations.CompleteLocationChecks(locationId);
+        lock (capturedLocations)
+          capturedLocations.Add(locationId);
       }
+      SendCaptures();
 
       if (bunny == "C-27-1" && Options.victory_condition == VictoryCondition.GoldenBunny && !GoalAchieved)
-      {
-        ArchipelagoConsole.LogMessage("Game Complete!");
-        SetGoalAchieved();
-      }
+        CompleteGoal("Game Complete!");
 
-      if (session.Locations.AllMissingLocations.Count == 0 && Options.victory_condition == VictoryCondition.FullClear && !GoalAchieved)
-      {
-        ArchipelagoConsole.LogMessage("Game Complete!");
-        SetGoalAchieved();
-      }
+      if (Options.victory_condition == VictoryCondition.FullClear && !GoalAchieved && AllLocationsCaptured())
+        CompleteGoal("Game Complete!");
+    }
+
+    private void SendCaptures()
+    {
+      long[] locationIds;
+      lock (capturedLocations)
+        locationIds = capturedLocations.ToArray();
+
+      connection.Send(session => session.Locations.CompleteLocationChecksAsync(locationIds));
+    }
+
+    private bool AllLocationsCaptured()
+    {
+      lock (capturedLocations)
+        return connection.Session.Locations.AllMissingLocations.All(capturedLocations.Contains);
     }
 
     public void OnShowCredits()
     {
       if (Options.victory_condition == VictoryCondition.Credits && !GoalAchieved)
-      {
-        ArchipelagoConsole.LogMessage("Game Complete!");
-        SetGoalAchieved();
-      }
+        CompleteGoal("Game Complete!");
     }
 
     public void SendMessage(string message)
     {
-      connection.Session.Socket.SendPacketAsync(new SayPacket { Text = message });
+      connection.Send(session => session.Socket.SendPacketAsync(new SayPacket { Text = message }));
     }
 
     private void OnItemReceieved(ReceivedItemsHelper items)
@@ -202,8 +222,7 @@ namespace Bunject.Archipelago.Archipelago
       {
         if (AllItemsFound[GoldenFluff] >= Options.golden_fluff)
         {
-          SetGoalAchieved();
-          ArchipelagoConsole.LogMessage($"You found the last Golden Fluff!  Game Complete!");
+          CompleteGoal("You found the last Golden Fluff!  Game Complete!");
         }
         else if (printProgress)
         {
@@ -220,10 +239,16 @@ namespace Bunject.Archipelago.Archipelago
       }
     }
 
-    private void SetGoalAchieved()
+    private void CompleteGoal(string message)
     {
+      ArchipelagoConsole.LogMessage(message);
       GoalAchieved = true;
-      connection.Session.SetGoalAchieved();
+      SendGoal();
+    }
+
+    private void SendGoal()
+    {
+      connection.Send(session => session.Socket.SendPacketAsync(new StatusUpdatePacket { Status = ArchipelagoClientState.ClientGoal }));
     }
 
     private void HandlePossibleTrap(string itemName)

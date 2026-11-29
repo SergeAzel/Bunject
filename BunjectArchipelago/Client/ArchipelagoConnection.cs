@@ -35,18 +35,14 @@ namespace Bunject.Archipelago.Client
 
     public LoginResult Open()
     {
-      var created = ArchipelagoSessionFactory.CreateSession(hostName);
-      created.Items.ItemReceived += OnItemReceived;
-      created.MessageLog.OnMessageReceived += OnMessageReceived;
-
-      var loginResult = created.TryConnectAndLogin(gameName, UserName, ItemsHandlingFlags.AllItems, version: protocolVersion, password: password, requestSlotData: true);
+      var loginResult = Login(out var newSession);
       if (loginResult.Successful)
       {
-        session = created;
-        Seed = created.RoomState.Seed;
+        session = newSession;
+        Seed = newSession.RoomState.Seed;
       }
       else
-        Release(created);
+        Release(newSession);
 
       return loginResult;
     }
@@ -57,10 +53,54 @@ namespace Bunject.Archipelago.Client
       session.Socket.SocketClosed += OnSocketClosed;
     }
 
+    //Async sends only, the blocking ones never return once the socket has died
+    public void Send(Action<ArchipelagoSession> send)
+    {
+      var current = session;
+      if (current != null && current.Socket.Connected)
+        send(current);
+    }
+
     public void Close()
     {
       Release(session);
-      session = null;
+    }
+
+    public static string Describe(LoginResult loginResult)
+    {
+      return string.Join(", ", (loginResult as LoginFailure)?.Errors ?? new string[0]);
+    }
+
+    private LoginResult Login(out ArchipelagoSession newSession)
+    {
+      var created = ArchipelagoSessionFactory.CreateSession(hostName);
+      newSession = created;
+      created.Items.ItemReceived += OnItemReceived;
+      created.MessageLog.OnMessageReceived += OnMessageReceived;
+
+      //Not TryConnectAndLogin, which can hang forever with the server down
+      var connect = created.ConnectAsync();
+      if (!Finished(connect))
+      {
+        //The socket can still open after it was given up on
+        created.Socket.SocketOpened += () => Release(created);
+        return new LoginFailure("Could not reach the server.");
+      }
+
+      //LoginAsync sends with a blocking call, which never returns if the socket died first
+      var login = Task.Run(() => created.LoginAsync(gameName, UserName, ItemsHandlingFlags.AllItems, version: protocolVersion, password: password, requestSlotData: true));
+      return Finished(login) ? login.Result : new LoginFailure("Connection timed out.");
+    }
+
+    private static bool Finished(Task task)
+    {
+      try
+      {
+        task.Wait(TimeSpan.FromSeconds(5));
+      }
+      catch (AggregateException) { }
+
+      return task.Status == TaskStatus.RanToCompletion;
     }
 
     private void Release(ArchipelagoSession old)
@@ -96,7 +136,6 @@ namespace Bunject.Archipelago.Client
     private void OnSocketClosed(string reason)
     {
       ArchipelagoPlugin.BepinLogger.LogError($"Connection to Archipelago lost: {reason}");
-      session = null;
     }
   }
 }
