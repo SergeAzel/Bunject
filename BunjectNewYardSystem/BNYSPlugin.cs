@@ -18,6 +18,7 @@ using Bunject.NewYardSystem.Levels.Local;
 using Bunject.NewYardSystem.Levels.Web;
 using Bunject.NewYardSystem.Model;
 using Bunject.NewYardSystem.Resources;
+using Bunject.NewYardSystem.Sources;
 using Bunject.NewYardSystem.Utility;
 using Bunject.Progression;
 using Bunject.Rules;
@@ -54,11 +55,12 @@ namespace Bunject.NewYardSystem
     public static string rootDirectory = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
     public static string inlineDirectory = Path.Combine(rootDirectory, "BNYS");
 
-    private List<BNYSWorld> CustomWorlds;
-
     public new ManualLogSource Logger => base.Logger;
 
     private BNYSWorld CurrentCustomWorld = null;
+
+    internal WorldSources Sources { get; private set; }
+    internal IEnumerable<BNYSWorld> Worlds => Sources.Worlds;
 
     private BNYSWorld WorldPendingDeletion = null;
 
@@ -66,20 +68,10 @@ namespace Bunject.NewYardSystem
     {
       Logger.LogInfo($"Bunject New Yard System [BNYS] Plugin Awakened. v{pluginVersion}");
 
-      try
-      {
-        CustomWorlds = LoadCustomWorlds().ToList();
-      }
-      catch (Exception e)
-      {
-        Logger.LogError("Error caught on loading custom burrows... ");
-        Logger.LogError(e.Message);
-        Logger.LogError(e);
+      Sources = new WorldSources(this);
+      Sources.Load();
 
-        return;
-      }
-
-      if (CustomWorlds.Count > 0)
+      if (Worlds.Any())
       {
         BunjectAPI.RegisterPlugin(this);
 
@@ -243,12 +235,12 @@ namespace Bunject.NewYardSystem
     public void LoadBurrowSurfaceLevel(string listName, LevelObject otherwise)
     {
       //Logger.LogInfo($"Rappelling from {listName}");
-      var burrow = CustomWorlds.SelectMany(cw => cw.Burrows).FirstOrDefault(b => b.Name == listName);
+      var burrow = Worlds.SelectMany(cw => cw.Burrows).FirstOrDefault(b => b.Name == listName);
 
       if (burrow != null)
       {
         //Logger.LogInfo($"Burrow found!");
-        var world = CustomWorlds.FirstOrDefault(cw => cw.Burrows.Contains(burrow));
+        var world = Worlds.FirstOrDefault(cw => cw.Burrows.Contains(burrow));
         var surfaceIndex = world.Burrows.Where(b => b.Depth > 0 && b.HasSurfaceEntry).ToList().IndexOf(burrow);
         /*
         if (surfaceIndex >= 0 && (surfaceIndex / 3) < world.GeneratedSurfaceLevels.Count)
@@ -261,56 +253,32 @@ namespace Bunject.NewYardSystem
     }
     //IBunjector Members End
 
-    public IEnumerable<BNYSWorld> LoadCustomWorlds()
+    internal BNYSWorld LoadLocalWorld(string configFile)
     {
-      // loop through all subfolders of our root
-      if (Directory.Exists(inlineDirectory))
+      var world = LoadWorldConfig(configFile);
+      if (world == null || !IsLoadable(world, configFile))
+        return null;
+
+      // Proxy worlds load their burrows from the web, not next to the config
+      if (world is WebWorld)
+        return world;
+
+      // TODO REPLACE THIS WITH BETTER.
+      foreach (var burrow in world.Burrows)
       {
-        foreach (var directory in Directory.EnumerateDirectories(inlineDirectory))
-        {
-          var configFile = Path.Combine(directory, "config.json");
-          if (File.Exists(configFile))
-          {
-            var world = LoadWorldConfig(configFile);
-            if (world != null)
-            {
-              if (!IsLoadable(world, configFile))
-                continue;
-
-              // Proxy worlds load their burrows from the web, not next to the config
-              if (world is WebWorld)
-              {
-                yield return world;
-                continue;
-              }
-
-              // TODO REPLACE THIS WITH BETTER.
-              foreach (var burrow in world.Burrows)
-              {
-                PatchBurrowDetails(directory, burrow);
-              }
-
-              yield return world;
-            }
-          }
-        }
+        PatchBurrowDetails(Path.GetDirectoryName(configFile), burrow);
       }
 
-      // loop through all other plugins installed
-      foreach (var directory in Directory.EnumerateDirectories(pluginsDirectory))
-      {
-        foreach (var bnysFile in Directory.EnumerateFiles(directory, "*.bnys"))
-        {
-          var world = LoadWorldConfigFromArchive(bnysFile);
-          if (world != null)
-          {
-            if (!IsLoadable(world, bnysFile))
-              continue;
+      return world;
+    }
 
-            yield return world;
-          }
-        }
-      }
+    internal BNYSWorld LoadArchiveWorld(string archivePath)
+    {
+      var world = LoadWorldConfigFromArchive(archivePath);
+      if (world == null || !IsLoadable(world, archivePath))
+        return null;
+
+      return world;
     }
 
     private bool IsLoadable(BNYSWorld world, string source)
@@ -652,7 +620,7 @@ namespace Bunject.NewYardSystem
     public string MenuTitle => "BNYS";
     public void DrawMenuOptions()
     {
-      foreach (var world in CustomWorlds)
+      foreach (var world in Worlds)
       {
         CreateButtonFor(world);
       }
