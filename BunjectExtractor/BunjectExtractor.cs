@@ -49,10 +49,21 @@ namespace Bunject.Extractor
       // Serialize and output level
       if (!identity.Bunburrow.IsCustomBunburrow())
       {
-        var targetFile = Path.Combine(rootDirectory, LevelIndicatorGenerator.GetShortLevelIndicator(identity) + ".level");
-        if (!File.Exists(targetFile))
+        var name = LevelIndicatorGenerator.GetShortLevelIndicator(identity);
+        foreach (var c in Path.GetInvalidFileNameChars())
+          name = name.Replace(c.ToString(), "");
+
+        var targetFile = Path.Combine(rootDirectory, name + ".level");
+        try
         {
-          File.WriteAllText(targetFile, level.Content);
+          if (!File.Exists(targetFile))
+          {
+            File.WriteAllText(targetFile, level.Content);
+          }
+        }
+        catch (Exception e)
+        {
+          Logger.LogWarning($"Could not extract {name}: {e.Message}");
         }
       }
 
