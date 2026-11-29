@@ -20,6 +20,7 @@ using Bunject.NewYardSystem.Model;
 using Bunject.NewYardSystem.Resources;
 using Bunject.NewYardSystem.Utility;
 using Bunject.Progression;
+using Bunject.Rules;
 using Bunject.Tiling;
 using Characters.Bunny.Data;
 using Computer.Paquerette.Rules;
@@ -166,6 +167,7 @@ namespace Bunject.NewYardSystem
         if (CurrentCustomWorld.TeleportAnywhereUnlocked)
           progression.HandleTeleportAnywhereUnlock();
 
+        progression.SetGameCompatibility(ResolveCompatibility(CurrentCustomWorld));
         progression.UnlockHerbeEarly();
         progression.HandleHerbeDialoguePlayed("HerbeBackOnSurface");
         progression.HandleHerbeDialoguePlayed("HerbeIntro");
@@ -187,6 +189,22 @@ namespace Bunject.NewYardSystem
         progression.HandleRuleConditionUnlocked(RuleUnlockCondition.Trespassing);
         progression.HandleRuleConditionUnlocked(RuleUnlockCondition.PaqueretteTrespass);
         progression.HandleRuleConditionUnlocked(RuleUnlockCondition.BunniesFallDown);
+      }
+    }
+
+    private GameCompatibility ResolveCompatibility(CustomWorld world)
+    {
+      try
+      {
+        var compatibility = GameRules.ForVersion(world.CompatibleVersion);
+        if (compatibility != GameCompatibility.Current)
+          Logger.LogInfo($"World '{world.Title}' is compatible with game {world.CompatibleVersion}: using {compatibility} rules.");
+        return compatibility;
+      }
+      catch (Exception e) when (e is FormatException || e is ArgumentException || e is OverflowException)
+      {
+        Logger.LogError($"World '{world.Title}' has an invalid CompatibleVersion '{world.CompatibleVersion}'; using current game rules.");
+        return GameCompatibility.Current;
       }
     }
 

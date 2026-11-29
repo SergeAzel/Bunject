@@ -22,6 +22,8 @@ namespace Bunject.NewYardSystem.Model
     /// immediately reachable from the computer map without first stepping on a PU pad.
     /// </summary>
     public bool TeleportAnywhereUnlocked { get; set; } = false;
+
+    public string CompatibleVersion { get; set; }
     public string Title { get; set; }
     public string Prefix { get; set; }
 

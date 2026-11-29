@@ -1,5 +1,6 @@
 using Bunject.Computer;
 using Bunject.NewYardSystem.Model;
+using Bunject.Rules;
 using System;
 
 namespace Bunject.NewYardSystem.Computer
@@ -24,10 +25,20 @@ namespace Bunject.NewYardSystem.Computer
       if (World != null && content == null)
       {
         content = "By" + "  " + StartGold() + GetAuthor() + EndColor() + Environment.NewLine + Environment.NewLine
-          + GetDescription(World);
+          + GetDescription(World)
+          + GetCompatibilityText();
       }
 
       return content;
+    }
+
+    private string GetCompatibilityText()
+    {
+      var compatibility = GameRules.Compatibility;
+      if (compatibility == GameCompatibility.Current)
+        return string.Empty;
+
+      return Environment.NewLine + Environment.NewLine + "Compatibility: v" + compatibility.ToVersionString();
     }
 
     private string GetAuthor()
