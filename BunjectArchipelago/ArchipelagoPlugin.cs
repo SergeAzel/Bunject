@@ -62,6 +62,13 @@ namespace Bunject.Archipelago
 
         if (ArchipelagoClient.Options.unlock_map)
           progression.HandleMapUnlock();
+
+        //Anything caught while the server was out of reach is only in the save
+        var bunnies = ArchipelagoClient.Options.home_captures ? progression.HomeCapturedBunnies : progression.HistoryCapturedBunnies;
+        ArchipelagoClient.NotifyBunniesCaptured(bunnies.Select(bunny => bunny.GetIdentityString()).ToList());
+
+        if (progression.SeenCredits)
+          ArchipelagoClient.OnShowCredits();
       }
 
       ArchipelagoConsole.ShowConsole(); 

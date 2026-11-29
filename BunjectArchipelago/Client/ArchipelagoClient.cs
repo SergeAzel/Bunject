@@ -164,15 +164,24 @@ namespace Bunject.Archipelago.Archipelago
 
     public void NotifyBunnyCaptured(string bunny)
     {
-      var locationId = connection.Session.Locations.GetLocationIdFromName(GameName, bunny);
-      if (locationId != -1)
+      NotifyBunniesCaptured(new[] { bunny });
+    }
+
+    public void NotifyBunniesCaptured(ICollection<string> bunnies)
+    {
+      var locations = connection.Session.Locations;
+      lock (capturedLocations)
       {
-        lock (capturedLocations)
-          capturedLocations.Add(locationId);
+        foreach (var bunny in bunnies)
+        {
+          var locationId = locations.GetLocationIdFromName(GameName, bunny);
+          if (locationId != -1)
+            capturedLocations.Add(locationId);
+        }
       }
       SendCaptures();
 
-      if (bunny == "C-27-1" && Options.victory_condition == VictoryCondition.GoldenBunny && !GoalAchieved)
+      if (bunnies.Contains("C-27-1") && Options.victory_condition == VictoryCondition.GoldenBunny && !GoalAchieved)
         CompleteGoal("Game Complete!");
 
       if (Options.victory_condition == VictoryCondition.FullClear && !GoalAchieved && AllLocationsCaptured())
