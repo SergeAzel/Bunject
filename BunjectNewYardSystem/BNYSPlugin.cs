@@ -13,6 +13,7 @@ using Bunject.NewYardSystem.Computer;
 using Bunject.NewYardSystem.Exceptions;
 using Bunject.NewYardSystem.Internal;
 using Bunject.NewYardSystem.Levels;
+using Bunject.NewYardSystem.Menu;
 using Bunject.NewYardSystem.Levels.Archive;
 using Bunject.NewYardSystem.Levels.Local;
 using Bunject.NewYardSystem.Levels.Web;
@@ -62,7 +63,7 @@ namespace Bunject.NewYardSystem
     internal WorldSources Sources { get; private set; }
     internal IEnumerable<BNYSWorld> Worlds => Sources.Worlds;
 
-    private BNYSWorld WorldPendingDeletion = null;
+    private WorldMenu menu;
 
     public void Awake()
     {
@@ -70,6 +71,7 @@ namespace Bunject.NewYardSystem
 
       Sources = new WorldSources(this);
       Sources.Load();
+      menu = new WorldMenu(this);
 
       if (Worlds.Any())
       {
@@ -618,58 +620,10 @@ namespace Bunject.NewYardSystem
 
     #region MenuSource implementation
     public string MenuTitle => "BNYS";
-    public void DrawMenuOptions()
-    {
-      foreach (var world in Worlds)
-      {
-        CreateButtonFor(world);
-      }
-    }
+    public void DrawMenuOptions() => menu.Draw();
+    #endregion
 
-    public void CreateButtonFor(BNYSWorld world)
-    {
-      if (WorldPendingDeletion == world)
-      {
-        CreateDeleteConfirmationFor(world);
-        return;
-      }
-
-      GUILayout.BeginHorizontal();
-      GUILayout.Label(world.Title, GUILayout.ExpandWidth(true));
-
-      if (GUILayout.Button("Load", GUILayout.Width(100)))
-      {
-        LoadWorld(world);
-      }
-
-      if (GUILayout.Button("Delete", GUILayout.Width(100)))
-      {
-        WorldPendingDeletion = world;
-      }
-
-      GUILayout.EndHorizontal();
-    }
-
-    private void CreateDeleteConfirmationFor(BNYSWorld world)
-    {
-      GUILayout.BeginHorizontal();
-      GUILayout.Label($"Delete save?", GUILayout.ExpandWidth(true));
-
-      if (GUILayout.Button("Yes", GUILayout.Width(100)))
-      {
-        DeleteWorldSave(world);
-        WorldPendingDeletion = null;
-      }
-
-      if (GUILayout.Button("No", GUILayout.Width(100)))
-      {
-        WorldPendingDeletion = null;
-      }
-
-      GUILayout.EndHorizontal();
-    }
-
-    private void LoadWorld(BNYSWorld world)
+    internal void LoadWorld(BNYSWorld world)
     {
       BunjectAPI.BeginLoadingScreen();
 
@@ -710,7 +664,7 @@ namespace Bunject.NewYardSystem
       }
     }
 
-    private void DeleteWorldSave(BNYSWorld world)
+    internal void DeleteWorldSave(BNYSWorld world)
     {
       if (SaveFileModUtility.PluginSaveExists("BNYS", world.Title))
       {
@@ -718,7 +672,6 @@ namespace Bunject.NewYardSystem
       }
     }
 
-    #endregion
 
     #region IComputerPageSource implementation
     public void GeneratePages(ICustomPageGenerator pageMaker)
