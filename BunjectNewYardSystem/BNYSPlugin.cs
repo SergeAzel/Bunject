@@ -73,16 +73,13 @@ namespace Bunject.NewYardSystem
       Sources.Load();
       menu = new WorldMenu(this);
 
-      if (Worlds.Any())
-      {
-        BunjectAPI.RegisterPlugin(this);
+      // Registered even with no worlds, so the menu can still add one from elsewhere
+      BunjectAPI.RegisterPlugin(this);
 
+      if (Worlds.Any())
         Logger.LogInfo("Initial Load Finished!");
-      }
       else
-      {
-        Logger.LogInfo("All worlds empty! Please configure a burrow with a surface entrance, and depth of at least 1!");
-      }
+        Logger.LogInfo("All worlds empty! Please configure a burrow with a surface entrance, and depth of at least 1, or add a world from the BNYS menu!");
     }
 
     public void OnAssetsLoaded() { }

@@ -1,4 +1,5 @@
 ﻿using Bunject.NewYardSystem.Levels;
+using System.Linq;
 using UnityEngine;
 
 namespace Bunject.NewYardSystem.Menu
@@ -31,6 +32,12 @@ namespace Bunject.NewYardSystem.Menu
         pendingDeletion = world;
 
       GUILayout.EndHorizontal();
+    }
+
+    public void ForgetRemovedWorlds()
+    {
+      if (pendingDeletion != null && !menu.Plugin.Worlds.Contains(pendingDeletion))
+        pendingDeletion = null;
     }
 
     private void DrawDeleteConfirmation(BNYSWorld world)

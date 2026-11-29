@@ -1,4 +1,5 @@
 ﻿using Bunject.NewYardSystem.Levels;
+using Bunject.NewYardSystem.Sources;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -10,18 +11,26 @@ namespace Bunject.NewYardSystem.Menu
     private const int FilterThreshold = 8;
 
     public BNYSPlugin Plugin { get; }
+    public PendingMenuChange Pending { get; } = new PendingMenuChange();
     public WorldRow Rows { get; }
+    public string Status { get; set; }
 
+    private readonly WorldList worldList;
+    private readonly AddSourceBox addSource;
     private string filter = "";
 
     public WorldMenu(BNYSPlugin plugin)
     {
       Plugin = plugin;
       Rows = new WorldRow(this);
+      addSource = new AddSourceBox(this);
+      worldList = new WorldList(this);
     }
 
     public void Draw()
     {
+      Pending.ApplyOnLayout();
+
       if (IsFilterShown)
       {
         GUILayout.BeginHorizontal();
@@ -30,8 +39,11 @@ namespace Bunject.NewYardSystem.Menu
         GUILayout.EndHorizontal();
       }
 
-      foreach (var world in Plugin.Worlds.Where(MatchesFilter))
-        Rows.Draw(world);
+      worldList.Draw();
+      addSource.Draw();
+
+      if (!string.IsNullOrEmpty(Status))
+        GUILayout.Label(Status);
     }
 
     private bool IsFilterShown => Plugin.Worlds.Count() > FilterThreshold;
@@ -41,6 +53,14 @@ namespace Bunject.NewYardSystem.Menu
     public bool MatchesFilter(BNYSWorld world)
     {
       return !IsFiltering || world.Title.IndexOf(filter, StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
+    public string NameOf(WorldSource source)
+    {
+      if (source.IsInstalled)
+        return "Installed";
+
+      return SourceNames.ShortName(source.Path, Plugin.Sources.Added.Select(s => s.Path));
     }
   }
 }
