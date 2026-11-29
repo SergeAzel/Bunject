@@ -607,41 +607,42 @@ namespace Bunject.NewYardSystem
 
     public static BunburrowStyle ResolveStyle(string style)
     {
-      switch (style)
+      BurrowStyles.TryParse(style, out var parsed);
+      switch (parsed)
       {
-        case "Aquatic":
-        case "Sunken":
+        case BurrowStyle.Aquatic:
+        case BurrowStyle.Sunken:
           return AssetsManager.BunburrowsListOfStyles[Bunburrow.Aquatic];
-        case "Hay":
+        case BurrowStyle.Hay:
           return AssetsManager.BunburrowsListOfStyles[Bunburrow.Hay];
-        case "Forgotten":
-        case "Purple":
+        case BurrowStyle.Forgotten:
+        case BurrowStyle.Purple:
           return AssetsManager.BunburrowsListOfStyles[Bunburrow.Purple];
-        case "Spooky":
-        case "Ghostly":
+        case BurrowStyle.Spooky:
+        case BurrowStyle.Ghostly:
           return AssetsManager.BunburrowsListOfStyles[Bunburrow.Ghostly];
-        case "Void":
+        case BurrowStyle.Void:
           return AssetsManager.BunburrowsListOfStyles.VoidB;
-        case "Temple":
+        case BurrowStyle.Temple:
           return AssetsManager.BunburrowsListOfStyles.Temple;
-        case "Hell":
+        case BurrowStyle.Hell:
           return AssetsManager.BunburrowsListOfStyles.Hell;
-        case "PinkHell":
+        case BurrowStyle.PinkHell:
           return AssetsManager.BunburrowsListOfStyles.PinkHell;
-        case "AquaticHell":
-        case "SunkenHell":
+        case BurrowStyle.AquaticHell:
+        case BurrowStyle.SunkenHell:
           return AssetsManager.BunburrowsListOfStyles.AquaticHell;
-        case "HayHell":
+        case BurrowStyle.HayHell:
           return AssetsManager.BunburrowsListOfStyles.HayHell;
-        case "ForgottenHell":
-        case "PurpleHell":
+        case BurrowStyle.ForgottenHell:
+        case BurrowStyle.PurpleHell:
           return AssetsManager.BunburrowsListOfStyles.PurpleHell;
-        case "SpookyHell":
-        case "GhostlyHell":
+        case BurrowStyle.SpookyHell:
+        case BurrowStyle.GhostlyHell:
           return AssetsManager.BunburrowsListOfStyles.GhostlyHell;
-        case "HellTemple":
+        case BurrowStyle.HellTemple:
           return AssetsManager.BunburrowsListOfStyles.HellTemple;
-        case "Pink":
+        case BurrowStyle.Pink:
         default:
           return AssetsManager.BunburrowsListOfStyles[Bunburrow.Pink];
       }
