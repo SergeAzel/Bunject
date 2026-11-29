@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using Bunject.Levels;
+using HarmonyLib;
 using Levels;
 using System;
 using System.Collections.Generic;
@@ -14,6 +15,7 @@ namespace Bunject.Archipelago
     public static LevelObject Lock(LevelObject source)
     {
       var result = UnityEngine.Object.Instantiate(source);
+      source.CopyPropertiesTo(result);
 
       var traverse = Traverse.Create(result);
 
