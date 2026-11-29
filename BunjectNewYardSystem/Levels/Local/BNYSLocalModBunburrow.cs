@@ -19,12 +19,12 @@ namespace Bunject.NewYardSystem.Levels.Local
 {
   public class BNYSLocalModBunburrow : BNYSModBunburrowBase
   {
-    public BNYSLocalModBunburrow(BNYSPlugin bnys, LocalCustomWorld worldModel, Burrow burrowModel) : base(bnys, worldModel, burrowModel)
+    public BNYSLocalModBunburrow(BNYSPlugin bnys, LocalWorld worldModel, Burrow burrowModel) : base(bnys, worldModel, burrowModel)
     {
       World = worldModel;
     }
 
-    public new LocalCustomWorld World { get; private set; }
+    public new LocalWorld World { get; private set; }
 
     public override LevelMetadata LoadLevel(int depth)
     {

@@ -8,8 +8,10 @@ using System.Threading.Tasks;
 
 namespace Bunject.NewYardSystem.Levels.Local
 {
-  public class LocalCustomWorld : CustomWorld
+  public class LocalWorld : BNYSWorld
   {
+    public LocalWorld(CustomWorld config) : base(config) { }
+
     public override BNYSModBunburrowBase GenerateBunburrow(BNYSPlugin pluginRef, string bunburrowName)
     {
       return new BNYSLocalModBunburrow(pluginRef, this, Burrows.First(b => b.Name == bunburrowName)); 

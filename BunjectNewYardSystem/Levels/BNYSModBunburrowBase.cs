@@ -14,7 +14,7 @@ namespace Bunject.NewYardSystem.Levels
 {
   public abstract class BNYSModBunburrowBase : IBNYSModBunburrow, IModBunburrow
   {
-    public BNYSModBunburrowBase(BNYSPlugin bnys, CustomWorld worldModel, Burrow burrowModel)
+    public BNYSModBunburrowBase(BNYSPlugin bnys, BNYSWorld worldModel, Burrow burrowModel)
     {
       Bnys = bnys;
       World = worldModel;
@@ -25,7 +25,7 @@ namespace Bunject.NewYardSystem.Levels
 
     protected BNYSPlugin Bnys { get; private set; }
 
-    public CustomWorld World { get; private set;}
+    public BNYSWorld World { get; private set;}
 
     public Burrow BurrowModel { get; private set; }
 

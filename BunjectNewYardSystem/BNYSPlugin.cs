@@ -54,15 +54,15 @@ namespace Bunject.NewYardSystem
     public static string rootDirectory = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
     public static string inlineDirectory = Path.Combine(rootDirectory, "BNYS");
 
-    private List<CustomWorld> CustomWorlds;
+    private List<BNYSWorld> CustomWorlds;
     private List<IModBunburrow> AllModBurrows;
     private List<BNYSModBunburrowBase> BNYSModBurrows;
 
     public new ManualLogSource Logger => base.Logger;
 
-    private CustomWorld CurrentCustomWorld = null;
+    private BNYSWorld CurrentCustomWorld = null;
 
-    private CustomWorld WorldPendingDeletion = null;
+    private BNYSWorld WorldPendingDeletion = null;
 
     public void Awake()
     {
@@ -163,10 +163,10 @@ namespace Bunject.NewYardSystem
         progression.HandleHerbeDialoguePlayed("HerbeFoundInTemple"); // Prevents Hèrbe from going missing
         progression.HandleElevatorUsed(); // lets the first elevator ride be skipped
 
-        if (CurrentCustomWorld.TeleportAnywhereUnlocked)
+        if (CurrentCustomWorld.Config.TeleportAnywhereUnlocked)
           progression.HandleTeleportAnywhereUnlock();
 
-        progression.SetGameCompatibility(ResolveCompatibility(CurrentCustomWorld));
+        progression.SetGameCompatibility(CurrentCustomWorld.Compatibility);
         progression.UnlockHerbeEarly();
         progression.HandleHerbeDialoguePlayed("HerbeBackOnSurface");
         progression.HandleHerbeDialoguePlayed("HerbeIntro");
@@ -188,22 +188,6 @@ namespace Bunject.NewYardSystem
         progression.HandleRuleConditionUnlocked(RuleUnlockCondition.Trespassing);
         progression.HandleRuleConditionUnlocked(RuleUnlockCondition.PaqueretteTrespass);
         progression.HandleRuleConditionUnlocked(RuleUnlockCondition.BunniesFallDown);
-      }
-    }
-
-    private GameCompatibility ResolveCompatibility(CustomWorld world)
-    {
-      try
-      {
-        var compatibility = GameRules.ForVersion(world.CompatibleVersion);
-        if (compatibility != GameCompatibility.Current)
-          Logger.LogInfo($"World '{world.Title}' is compatible with game {world.CompatibleVersion}: using {compatibility} rules.");
-        return compatibility;
-      }
-      catch (Exception e) when (e is FormatException || e is ArgumentException || e is OverflowException)
-      {
-        Logger.LogError($"World '{world.Title}' has an invalid CompatibleVersion '{world.CompatibleVersion}'; using current game rules.");
-        return GameCompatibility.Current;
       }
     }
 
@@ -333,7 +317,7 @@ namespace Bunject.NewYardSystem
     }
     //IBunjector Members End
 
-    public IEnumerable<CustomWorld> LoadCustomWorlds()
+    public IEnumerable<BNYSWorld> LoadCustomWorlds()
     {
       // loop through all subfolders of our root
       if (Directory.Exists(inlineDirectory))
@@ -343,10 +327,10 @@ namespace Bunject.NewYardSystem
           var configFile = Path.Combine(directory, "config.json");
           if (File.Exists(configFile))
           {
-            CustomWorld world = LoadWorldConfig(configFile);
+            var world = LoadWorldConfig(configFile);
             if (world != null)
             {
-              if (!world.Burrows.Any(b => b.HasSurfaceEntry && b.Depth > 0) || !world.Enabled)
+              if (!world.Burrows.Any(b => b.HasSurfaceEntry && b.Depth > 0) || !world.Config.Enabled)
                 continue;
 
               // TODO REPLACE THIS WITH BETTER. 
@@ -366,10 +350,10 @@ namespace Bunject.NewYardSystem
       {
         foreach (var bnysFile in Directory.EnumerateFiles(directory, "*.bnys"))
         {
-          CustomWorld world = LoadWorldConfigFromArchive(bnysFile);
+          var world = LoadWorldConfigFromArchive(bnysFile);
           if (world != null)
           {
-            if (!world.Burrows.Any(b => b.HasSurfaceEntry && b.Depth > 0) || !world.Enabled)
+            if (!world.Burrows.Any(b => b.HasSurfaceEntry && b.Depth > 0) || !world.Config.Enabled)
               continue;
 
             yield return world;
@@ -378,14 +362,14 @@ namespace Bunject.NewYardSystem
       }
     }
 
-    private CustomWorld LoadWorldConfig(string filename)
+    private BNYSWorld LoadWorldConfig(string filename)
     {
       CustomWorld world = null;
       try
       {
         using (var reader = new StreamReader(filename))
         {
-          world = (CustomWorld)new JsonSerializer().Deserialize(reader, typeof(LocalCustomWorld));
+          world = (CustomWorld)new JsonSerializer().Deserialize(reader, typeof(CustomWorld));
         }
       }
       catch (Exception e)
@@ -414,10 +398,10 @@ namespace Bunject.NewYardSystem
         }
       }
 
-      return world;
+      return new LocalWorld(world);
     }
 
-    private CustomWorld LoadWorldConfigFromArchive(string archivePath)
+    private BNYSWorld LoadWorldConfigFromArchive(string archivePath)
     {
       Logger.LogInfo("Opening World Archive: " + archivePath);
       WorldArchive archive;
@@ -452,13 +436,13 @@ namespace Bunject.NewYardSystem
         return null;
       }
 
-      ArchiveCustomWorld world = null;
+      CustomWorld world = null;
       try
       {
         using (config)
         using (var reader = new StreamReader(config))
         {
-          world = (ArchiveCustomWorld)new JsonSerializer().Deserialize(reader, typeof(ArchiveCustomWorld));
+          world = (CustomWorld)new JsonSerializer().Deserialize(reader, typeof(CustomWorld));
         }
       }
       catch (Exception e)
@@ -468,9 +452,6 @@ namespace Bunject.NewYardSystem
         Logger.LogError(e);
         return null;
       }
-
-      world.Archive = archive;
-      world.RootFolder = rootFolder;
 
       if (string.IsNullOrEmpty(world.Title))
         world.Title = "Untitled";
@@ -489,19 +470,18 @@ namespace Bunject.NewYardSystem
         }
       }
 
-      return world;
+      return new ArchiveWorld(world, archive, rootFolder);
     }
 
-    private WebCustomWorld LoadProxyWorld(CustomWorld basis)
+    private WebWorld LoadProxyWorld(CustomWorld basis)
     {
       var uri = new Uri(basis.ProxyURL);
       var configUri = new Uri(uri, "config.json");
 
-      var world = configUri.Load<WebCustomWorld>();
+      var world = configUri.Load<CustomWorld>();
 
       if (world != null)
       {
-        world.ProxyUri = uri;
         world.ProxyURL = basis.ProxyURL;
 
         world.Enabled = world.Enabled || basis.Enabled;
@@ -512,11 +492,6 @@ namespace Bunject.NewYardSystem
 
         if (world.Burrows != null)
         {
-          foreach (var burrow in world.Burrows)
-          {
-            burrow.ProxyUri = new Uri(world.ProxyUri, $"{burrow.Directory}/");
-          }
-
           if (world.SurfaceEntries == null || world.SurfaceEntries.Count == 0)
           {
             world.SurfaceEntries = basis.SurfaceEntries;
@@ -525,9 +500,11 @@ namespace Bunject.NewYardSystem
 
         if (string.IsNullOrEmpty(world.Title))
           world.Title = "Untitled";
+
+        return new WebWorld(world, uri);
       }
 
-      return world;
+      return null;
     }
 
     private void PatchBurrowDetails(string directory, Burrow burrow)
@@ -539,7 +516,7 @@ namespace Bunject.NewYardSystem
       }
     }
 
-    private void GenerateSurfaceLevels(CustomWorld world)
+    private void GenerateSurfaceLevels(BNYSWorld world)
     {
       var assetManager = Traverse.Create(typeof(AssetsManager));
       var middleBase = assetManager.Field<LevelObject>("surfaceMiddleLevelBase").Value;
@@ -659,7 +636,7 @@ namespace Bunject.NewYardSystem
       }
     }
 
-    public void CreateButtonFor(CustomWorld world)
+    public void CreateButtonFor(BNYSWorld world)
     {
       if (WorldPendingDeletion == world)
       {
@@ -683,7 +660,7 @@ namespace Bunject.NewYardSystem
       GUILayout.EndHorizontal();
     }
 
-    private void CreateDeleteConfirmationFor(CustomWorld world)
+    private void CreateDeleteConfirmationFor(BNYSWorld world)
     {
       GUILayout.BeginHorizontal();
       GUILayout.Label($"Delete save?", GUILayout.ExpandWidth(true));
@@ -702,7 +679,7 @@ namespace Bunject.NewYardSystem
       GUILayout.EndHorizontal();
     }
 
-    private void LoadWorld(CustomWorld world)
+    private void LoadWorld(BNYSWorld world)
     {
       BunjectAPI.BeginLoadingScreen();
 
@@ -741,7 +718,7 @@ namespace Bunject.NewYardSystem
       }
     }
 
-    private void DeleteWorldSave(CustomWorld world)
+    private void DeleteWorldSave(BNYSWorld world)
     {
       if (SaveFileModUtility.PluginSaveExists("BNYS", world.Title))
       {
@@ -757,7 +734,7 @@ namespace Bunject.NewYardSystem
       if (CurrentCustomWorld != null)
       {
         var creditsPage = pageMaker.CreateComputerPage<CreditsPage>();
-        creditsPage.World = CurrentCustomWorld;
+        creditsPage.World = CurrentCustomWorld.Config;
       }
     }
     #endregion

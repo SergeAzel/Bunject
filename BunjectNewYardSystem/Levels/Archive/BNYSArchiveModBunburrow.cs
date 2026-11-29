@@ -19,12 +19,12 @@ namespace Bunject.NewYardSystem.Levels.Archive
 {
   public class BNYSArchiveModBunburrow : BNYSModBunburrowBase
   {
-    public BNYSArchiveModBunburrow(BNYSPlugin bnys, ArchiveCustomWorld worldModel, Burrow burrowModel) : base(bnys, worldModel, burrowModel)
+    public BNYSArchiveModBunburrow(BNYSPlugin bnys, ArchiveWorld worldModel, Burrow burrowModel) : base(bnys, worldModel, burrowModel)
     {
       World = worldModel;
     }
 
-    public new ArchiveCustomWorld World { get; private set; }
+    public new ArchiveWorld World { get; private set; }
 
 
     protected override BNYSLevelsList GenerateLevelsList()

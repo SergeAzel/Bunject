@@ -1,6 +1,4 @@
 ﻿using Bunject.Levels;
-using Levels;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -28,11 +26,5 @@ namespace Bunject.NewYardSystem.Model
 
     public BurrowLinks Links { get; set; } = new BurrowLinks();
     public List<int> ElevatorDepths { get; set; } = new List<int>();
-
-    [JsonIgnore]
-    public Uri ProxyUri { get; set; }
-
-    [JsonIgnore]
-    public ModLevelsList Levels { get; set; }
   }
 }

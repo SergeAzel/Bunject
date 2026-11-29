@@ -62,7 +62,7 @@ namespace Bunject.NewYardSystem.Levels
     {
       var metadata = ModBunburrow.LoadLevel(depth);
 
-      levelObject.ShouldReload = PermitReloading && (ModBunburrow.World.LiveReloading || metadata.LiveReloading);
+      levelObject.ShouldReload = PermitReloading && (ModBunburrow.World.Config.LiveReloading || metadata.LiveReloading);
       levelObject.LastReloadTime = DateTime.Now;
       levelObject.DelayReload = DelayReloading;
 

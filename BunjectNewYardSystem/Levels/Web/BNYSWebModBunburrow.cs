@@ -20,12 +20,14 @@ namespace Bunject.NewYardSystem.Levels.Web
   // Copied from BNYSFileModBunburrow - probably want to restructure everything at some point
   public class BNYSWebModBunburrow : BNYSModBunburrowBase
   {
-    public BNYSWebModBunburrow(BNYSPlugin bnys, WebCustomWorld worldModel, Burrow burrowModel) : base(bnys, worldModel, burrowModel)
+    public BNYSWebModBunburrow(BNYSPlugin bnys, WebWorld worldModel, Burrow burrowModel) : base(bnys, worldModel, burrowModel)
     {
       World = worldModel;
     }
 
-    public new WebCustomWorld World { get; private set; }
+    public new WebWorld World { get; private set; }
+
+    private Uri BurrowUri => new Uri(World.ProxyUri, $"{BurrowModel.Directory}/");
 
     protected override BNYSLevelsList GenerateLevelsList()
     {
@@ -41,7 +43,7 @@ namespace Bunject.NewYardSystem.Levels.Web
       LevelMetadata levelConfig = null;
 
       // Load level via web proxy
-      var contentProxyUri = new Uri(BurrowModel.ProxyUri, $"{depth}.json");
+      var contentProxyUri = new Uri(BurrowUri, $"{depth}.json");
       try
       {
         levelConfig = contentProxyUri.Load<LevelMetadata>();
@@ -63,7 +65,7 @@ namespace Bunject.NewYardSystem.Levels.Web
 
       if (string.IsNullOrEmpty(levelConfig.Content))
       {
-        var contentUri = new Uri(BurrowModel.ProxyUri, $"{depth}.level");
+        var contentUri = new Uri(BurrowUri, $"{depth}.level");
 
         try
         {

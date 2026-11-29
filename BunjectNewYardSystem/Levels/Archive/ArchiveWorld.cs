@@ -1,6 +1,5 @@
 ﻿using Bunject.Levels;
 using Bunject.NewYardSystem.Model;
-using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -10,14 +9,18 @@ using System.Threading.Tasks;
 
 namespace Bunject.NewYardSystem.Levels.Archive
 {
-  public class ArchiveCustomWorld : CustomWorld
+  public class ArchiveWorld : BNYSWorld
   {
-    [JsonIgnore]
-    public WorldArchive Archive { get; set; }
+    public ArchiveWorld(CustomWorld config, WorldArchive archive, string rootFolder) : base(config)
+    {
+      Archive = archive;
+      RootFolder = rootFolder;
+    }
+
+    public WorldArchive Archive { get; private set; }
 
     // Set when the whole world sits inside one folder in the archive
-    [JsonIgnore]
-    public string RootFolder { get; set; } = "";
+    public string RootFolder { get; private set; }
 
     public Stream OpenEntry(string path)
     {

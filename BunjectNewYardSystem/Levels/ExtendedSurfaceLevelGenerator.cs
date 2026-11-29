@@ -25,13 +25,13 @@ namespace Bunject.NewYardSystem.Levels
     public const string OpenRow = "T,T,T,T,T,T,T,T,T,T,T,T,T,T,T";
 
     //Should only be run after burrows are registered.  Burrow ID is required for generation.
-    public static void CreateSurfaceLevels(CustomWorld world, List<BNYSModBunburrowBase> modBunburrows, LevelObject precedingLevel)
+    public static void CreateSurfaceLevels(BNYSWorld world, List<BNYSModBunburrowBase> modBunburrows, LevelObject precedingLevel)
     {
       if (world.GeneratedSurfaceLevels == null)
       {
         var accessibleBurrows = modBunburrows.Where(b => b.BurrowModel.Depth > 0).ToDictionary(b => b.LocalName);
 
-        world.GeneratedSurfaceLevels = GenerateLevels(precedingLevel, world, accessibleBurrows).ToList();
+        world.GeneratedSurfaceLevels = GenerateLevels(precedingLevel, world.Config, accessibleBurrows).ToList();
       }
       else 
       {
