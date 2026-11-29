@@ -247,9 +247,15 @@ namespace Bunject.Patches.GameManagerPatches
   [HarmonyPatch(typeof(GameManager), nameof(LoadLevelFromSave))]
   internal class LoadLevelFromSave
   {
-    public static void Prefix(ref LevelObject levelObject, LevelIdentity levelIdentity)
+    public static void Prefix(ref LevelObject levelObject, ref LevelTransitionType levelTransitionType, LevelIdentity levelIdentity)
     {
       levelObject = BunjectAPI.Forward.OnLevelLoad(levelObject, levelIdentity);
+
+      // Address a rare or improbable scenario where a save file gets corrupted without a required field
+      var startState = GameManager.LevelStates.CurrentLevelState.LevelStartState;
+      if (!startState.InitialPaquerettePosition.HasValue && levelTransitionType != LevelTransitionType.Forced
+        && (levelTransitionType == LevelTransitionType.Side || (levelTransitionType == LevelTransitionType.Up && !levelObject.IsSurface)))
+        levelTransitionType = LevelTransitionType.Forced;
     }
   }
 }
