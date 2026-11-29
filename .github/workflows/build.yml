@@ -91,6 +91,9 @@ jobs:
           Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\Bunject.NewYardSystem.Model.dll" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\SharpCompress.dll" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\System.Text.Encoding.CodePages.dll" -Destination ".\\Release\\"
+          Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\Bunject.Difficulty.Contracts.dll" -Destination ".\\Release\\"
+          Copy-Item -Path ".\\BunjectDifficulty\\Deploy\\Bunject.Difficulty.dll" -Destination ".\\Release\\"
+          Copy-Item -Path ".\\BunjectDifficulty\\Deploy\\CoreDifficulty.json" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectNewYardSystem\\Assets\\BNYS\\" -Destination ".\\Release\\BNYS\\" -Recurse
 
       - name: Create Version Timestamp
@@ -169,6 +172,10 @@ jobs:
       - name: Upload Thunderstore Package - BNYSmod
         run: |
           tcli publish --file "Deploy\\BNYS.zip" --token ${{ secrets.THUNDERSTORE_TOKEN }} --config-path "BunjectNewYardSystem\\thunderstore.toml"
+
+      - name: Upload Thunderstore Package - Bunject.Difficulty
+        run: |
+          tcli publish --file "Deploy\\Bunject.Difficulty.zip" --token ${{ secrets.THUNDERSTORE_TOKEN }} --config-path "BunjectDifficulty\\thunderstore.toml"
 
       - name: Upload Thunderstore Package - Bunject.Archipelago
         run: |

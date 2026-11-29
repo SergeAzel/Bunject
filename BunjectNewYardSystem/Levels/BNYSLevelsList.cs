@@ -1,4 +1,5 @@
-﻿using Bunject.Dialogue;
+﻿using Bunject.Difficulty;
+using Bunject.Dialogue;
 using Bunject.Levels;
 using Bunject.NewYardSystem.Model;
 using Dialogue;
@@ -97,6 +98,7 @@ namespace Bunject.NewYardSystem.Levels
       }
       levelObject.IsTemple = levelConfig.IsTemple;
       levelObject.IsHell = levelConfig.IsHell;
+      levelObject.SetDifficulty(levelConfig.Difficulty);
 
       levelObject.Content = levelConfig.Content;
 

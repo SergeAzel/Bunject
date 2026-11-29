@@ -19,6 +19,8 @@ namespace Bunject.NewYardSystem.Model
     public bool IsTemple { get; set; }
     public bool IsHell { get; set; }
 
+    public int? Difficulty { get; set; }
+
     public string Content { get; set; }
 
     public bool IsWebLevel { get; set; }

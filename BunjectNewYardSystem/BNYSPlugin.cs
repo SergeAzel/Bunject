@@ -140,7 +140,7 @@ namespace Bunject.NewYardSystem
       return level;
     }
 
-    public string OnLevelTitle(string title, LevelIdentity _, bool useWhite)
+    public string OnLevelTitle(string title, LevelIdentity identity, bool useWhite)
     {
       return title;
     }
