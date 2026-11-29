@@ -1,8 +1,8 @@
 ﻿using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.BounceFeatures.DeathLink;
 using Archipelago.MultiClient.Net.Enums;
-using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
+using Archipelago.MultiClient.Net.Models;
 using Archipelago.MultiClient.Net.Packets;
 using BepInEx;
 using Bunburrows;
@@ -11,6 +11,7 @@ using Bunject.Archipelago.UI;
 using Bunject.Computer;
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -35,13 +36,15 @@ namespace Bunject.Archipelago.Archipelago
 
     public HashSet<string> AllMissingTools = MissingToolsGenerator.Generate(true);
     public HashSet<string> MissingTools = null;
-    public HashSet<string> ToolsFound = new HashSet<string>();
-    public Dictionary<string, int> AllItemsFound = new Dictionary<string, int>();
+    public volatile HashSet<string> ToolsFound = new HashSet<string>();
+    public volatile Dictionary<string, int> AllItemsFound = new Dictionary<string, int>();
     private TrapHandler trapHandler;
 
+    private readonly object counting = new object();
     private readonly HashSet<long> capturedLocations = new HashSet<long>();
 
-    public bool GoalAchieved { get; private set; } = false;
+    public bool GoalAchieved => goalAchieved;
+    private volatile bool goalAchieved = false;
 
 
     public static ArchipelagoClient Connect(string hostName, string userName, string password)
@@ -72,7 +75,12 @@ namespace Bunject.Archipelago.Archipelago
     {
       var session = connection.Session;
 
-      Options = ArchipelagoOptions.ParseSlotData(successful.SlotData);
+      //The login's items get counted on the socket thread, and whichever of the two comes last checks the goal
+      lock (counting)
+      {
+        Options = ArchipelagoOptions.ParseSlotData(successful.SlotData);
+        CheckForGoldenFluff(GoldenFluffCount, false);
+      }
 
       if (!Options.IsWorldVersionCompatible)
       {
@@ -93,8 +101,6 @@ namespace Bunject.Archipelago.Archipelago
       if (Options.death_link)
         StartDeathLink(session);
 
-      CheckForGoldenFluff(false);
-
       ArchipelagoConsole.LogMessage("Enabling Traps...");
       trapHandler.Enable();
 
@@ -104,10 +110,8 @@ namespace Bunject.Archipelago.Archipelago
     private ArchipelagoClient(ArchipelagoConnection connection)
     {
       this.connection = connection;
-      connection.ItemReceived += OnItemReceieved;
+      connection.ItemsReceived += OnItemsReceived;
       connection.MessageReceived += OnMessageReceived;
-
-      AllItemsFound[GoldenFluff] = 0;
     }
 
     private void StartDeathLink(ArchipelagoSession session)
@@ -183,50 +187,51 @@ namespace Bunject.Archipelago.Archipelago
       connection.Send(session => session.Socket.SendPacketAsync(new SayPacket { Text = message }));
     }
 
-    private void OnItemReceieved(ReceivedItemsHelper items)
+    //Counted into new collections each time, the main thread may be reading the last ones
+    private void OnItemsReceived(ReadOnlyCollection<ItemInfo> items, int firstNew)
     {
-      var itemReceived = items?.PeekItem();
-      if (itemReceived != null)
+      lock (counting)
       {
-        if (itemReceived.ItemGame == GameName)
+        var tools = new HashSet<string>();
+        var counts = new Dictionary<string, int>();
+        for (var i = 0; i < items.Count; i++)
         {
-          if (AllMissingTools.Contains(itemReceived.ItemName))
-          {
-            ToolsFound.Add(itemReceived.ItemName);
-          }
+          var itemName = items[i].ItemName;
+          if (itemName == null)
+            continue;
 
-          if (!GoalAchieved)
-          {
-            HandlePossibleTrap(itemReceived.ItemName);
-          }
+          if (AllMissingTools.Contains(itemName))
+            tools.Add(itemName);
 
-          if (AllItemsFound.ContainsKey(itemReceived.ItemName))
-          {
-            AllItemsFound[itemReceived.ItemName] += 1;
-          }
-          else
-          {
-            AllItemsFound.Add(itemReceived.ItemName, 1);
-          }
+          counts.TryGetValue(itemName, out var count);
+          counts[itemName] = count + 1;
 
-          CheckForGoldenFluff(itemReceived.ItemName == GoldenFluff);
+          if (i < firstNew)
+            continue;
+
+          HandlePossibleTrap(itemName);
+          if (itemName == GoldenFluff)
+            CheckForGoldenFluff(count + 1, true);
         }
+
+        ToolsFound = tools;
+        AllItemsFound = counts;
+        CheckForGoldenFluff(GoldenFluffCount, false);
       }
-      items.DequeueItem();
     }
 
     const string GoldenFluff = "Golden Fluff";
-    private void CheckForGoldenFluff(bool printProgress)
+    private void CheckForGoldenFluff(int fluff, bool printProgress)
     {
       if (Options?.victory_condition == VictoryCondition.GoldenFluff && !GoalAchieved)
       {
-        if (AllItemsFound[GoldenFluff] >= Options.golden_fluff)
+        if (fluff >= Options.golden_fluff)
         {
           CompleteGoal("You found the last Golden Fluff!  Game Complete!");
         }
         else if (printProgress)
         {
-          ArchipelagoConsole.LogMessage($"You found a Golden Fluff!  Only {Options.golden_fluff - AllItemsFound[GoldenFluff]} to go!");
+          ArchipelagoConsole.LogMessage($"You found a Golden Fluff!  Only {Options.golden_fluff - fluff} to go!");
         }
       }
     }
@@ -235,14 +240,14 @@ namespace Bunject.Archipelago.Archipelago
     {
       get
       {
-        return AllItemsFound.ContainsKey(GoldenFluff) ? AllItemsFound[GoldenFluff] : 0;
+        return AllItemsFound.TryGetValue(GoldenFluff, out var count) ? count : 0;
       }
     }
 
     private void CompleteGoal(string message)
     {
       ArchipelagoConsole.LogMessage(message);
-      GoalAchieved = true;
+      goalAchieved = true;
       SendGoal();
     }
 

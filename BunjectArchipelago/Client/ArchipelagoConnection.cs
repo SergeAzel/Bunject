@@ -1,9 +1,11 @@
 ﻿using Archipelago.MultiClient.Net;
 using Archipelago.MultiClient.Net.Enums;
-using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
+using Archipelago.MultiClient.Net.Models;
+using Archipelago.MultiClient.Net.Packets;
 using Bunject.Archipelago.UI;
 using System;
+using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 
 namespace Bunject.Archipelago.Client
@@ -21,7 +23,7 @@ namespace Bunject.Archipelago.Client
     public string Seed { get; private set; }
     public ArchipelagoSession Session => session;
 
-    public event Action<ReceivedItemsHelper> ItemReceived;
+    public event Action<ReadOnlyCollection<ItemInfo>, int> ItemsReceived;
     public event Action<LogMessage> MessageReceived;
 
     public ArchipelagoConnection(string hostName, string gameName, Version protocolVersion, string userName, string password)
@@ -75,7 +77,7 @@ namespace Bunject.Archipelago.Client
     {
       var created = ArchipelagoSessionFactory.CreateSession(hostName);
       newSession = created;
-      created.Items.ItemReceived += OnItemReceived;
+      ReportItems(created);
       created.MessageLog.OnMessageReceived += OnMessageReceived;
 
       //Not TryConnectAndLogin, which can hang forever with the server down
@@ -103,23 +105,39 @@ namespace Bunject.Archipelago.Client
       return task.Status == TaskStatus.RanToCompletion;
     }
 
+    //The items from before a login come right behind its Connected packet, anything after that is new
+    private void ReportItems(ArchipelagoSession reported)
+    {
+      var afterConnected = false;
+      var known = 0;
+
+      reported.Socket.PacketReceived += packet =>
+      {
+        var first = afterConnected;
+        afterConnected = packet is ConnectedPacket;
+        if (!(first || packet is ReceivedItemsPacket))
+          return;
+
+        var items = reported.Items.AllItemsReceived;
+        if (first)
+          known = items.Count;
+
+        ItemsReceived?.Invoke(items, known);
+        known = Math.Max(known, items.Count);
+      };
+    }
+
     private void Release(ArchipelagoSession old)
     {
       if (old == null)
         return;
 
-      old.Items.ItemReceived -= OnItemReceived;
       old.MessageLog.OnMessageReceived -= OnMessageReceived;
       old.Socket.ErrorReceived -= OnErrorReceived;
       old.Socket.SocketClosed -= OnSocketClosed;
 
       if (old.Socket.Connected)
         Task.Run(() => old.Socket.DisconnectAsync().Wait());
-    }
-
-    private void OnItemReceived(ReceivedItemsHelper items)
-    {
-      ItemReceived?.Invoke(items);
     }
 
     private void OnMessageReceived(LogMessage message)
