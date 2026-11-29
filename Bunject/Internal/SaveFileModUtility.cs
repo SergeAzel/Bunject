@@ -30,22 +30,30 @@ namespace Bunject.Internal
 
     public static string GetPluginSaveFilePath(string pluginName, string saveName)
     {
-      return Path.Combine(GetPluginSaveDirectory(pluginName), saveName + ".bunny");
+      return Path.Combine(GetPluginSaveDirectory(pluginName), GetSaveFileName(saveName));
     }
 
     public static string GetPluginSaveBackupFilePath(string pluginName, string saveName)
     {
-      return Path.Combine(GetPluginSaveDirectory(pluginName), "backup", saveName + ".bunny");
+      return Path.Combine(GetPluginSaveDirectory(pluginName), "backup", GetSaveFileName(saveName));
     }
 
     public static string GetPluginSaveDeletedFilePath(string pluginName, string saveName)
     {
-      return Path.Combine(GetPluginSaveDirectory(pluginName), "deleted", saveName + ".bunny");
+      return Path.Combine(GetPluginSaveDirectory(pluginName), "deleted", GetSaveFileName(saveName));
     }
 
     public static bool PluginSaveExists(string pluginName, string saveName)
     {
       return File.Exists(GetPluginSaveFilePath(pluginName, saveName));
+    }
+
+    private static string GetSaveFileName(string saveName)
+    {
+      foreach (var c in Path.GetInvalidFileNameChars())
+        saveName = saveName.Replace(c, '_');
+
+      return saveName + ".bunny";
     }
 
 

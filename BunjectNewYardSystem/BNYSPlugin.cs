@@ -330,7 +330,7 @@ namespace Bunject.NewYardSystem
             var world = LoadWorldConfig(configFile);
             if (world != null)
             {
-              if (!world.Burrows.Any(b => b.HasSurfaceEntry && b.Depth > 0) || !world.Config.Enabled)
+              if (!IsLoadable(world, configFile))
                 continue;
 
               // TODO REPLACE THIS WITH BETTER. 
@@ -353,13 +353,36 @@ namespace Bunject.NewYardSystem
           var world = LoadWorldConfigFromArchive(bnysFile);
           if (world != null)
           {
-            if (!world.Burrows.Any(b => b.HasSurfaceEntry && b.Depth > 0) || !world.Config.Enabled)
+            if (!IsLoadable(world, bnysFile))
               continue;
 
             yield return world;
           }
         }
       }
+    }
+
+    private bool IsLoadable(BNYSWorld world, string source)
+    {
+      if (!world.Config.Enabled)
+      {
+        Logger.LogInfo($"SKIPPED: World '{world.Title}' is disabled.  ({source})");
+        return false;
+      }
+
+      if (world.Burrows == null || world.Burrows.Count == 0)
+      {
+        Logger.LogWarning($"SKIPPED: World '{world.Title}' has no Burrows.  ({source})");
+        return false;
+      }
+
+      if (!world.Burrows.Any(b => b.HasSurfaceEntry && b.Depth > 0))
+      {
+        Logger.LogWarning($"SKIPPED: World '{world.Title}' has no burrow with HasSurfaceEntry and a Depth of at least 1, so there's no way in.  ({source})");
+        return false;
+      }
+
+      return true;
     }
 
     private BNYSWorld LoadWorldConfig(string filename)
@@ -378,6 +401,12 @@ namespace Bunject.NewYardSystem
         Logger.LogError(filename);
         Logger.LogError(e.Message);
         Logger.LogError(e);
+      }
+
+      if (world == null)
+      {
+        Logger.LogError($"SKIPPED: World config couldn't be loaded.  ({filename})");
+        return null;
       }
 
       if (string.IsNullOrEmpty(world.Title))
@@ -450,6 +479,12 @@ namespace Bunject.NewYardSystem
         Logger.LogError("Archive " + Path.GetFileName(archivePath) + " config.json file could not be parsed: ");
         Logger.LogError(e.Message);
         Logger.LogError(e);
+        return null;
+      }
+
+      if (world == null)
+      {
+        Logger.LogError($"SKIPPED: World config couldn't be loaded.  ({archivePath})");
         return null;
       }
 
