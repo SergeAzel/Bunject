@@ -33,7 +33,6 @@ using System;
 using Tiling.Behaviour;
 using System.Collections.Generic;
 using System.IO;
-using System.IO.Compression;
 using System.Linq;
 using System.Net;
 using System.Reflection;
@@ -420,10 +419,32 @@ namespace Bunject.NewYardSystem
 
     private CustomWorld LoadWorldConfigFromArchive(string archivePath)
     {
-      var archive = ZipFile.OpenRead(archivePath);
       Logger.LogInfo("Opening World Archive: " + archivePath);
+      WorldArchive archive;
+      try
+      {
+        archive = WorldArchive.Load(archivePath);
+      }
+      catch (Exception e)
+      {
+        Logger.LogError("Archive " + Path.GetFileName(archivePath) + " could not be opened.  Only .bnys files with zip or 7z format are supported.");
+        Logger.LogError(e.Message);
+        return null;
+      }
 
-      var config = archive.GetEntry("config.json");
+      var rootFolder = "";
+      var config = archive.Open("config.json");
+      if (config == null)
+      {
+        // Zipping the world's folder instead of its contents wraps everything in that folder
+        var topLevel = archive.EntryNames.Select(n => n.Split('/')[0]).Distinct().ToList();
+        if (topLevel.Count == 1)
+        {
+          rootFolder = topLevel[0] + "/";
+          config = archive.Open(rootFolder + "config.json");
+        }
+      }
+
       if (config == null)
       {
         Logger.LogError("Archive " + Path.GetFileName(archivePath) + " is missing config.json.");
@@ -434,8 +455,8 @@ namespace Bunject.NewYardSystem
       ArchiveCustomWorld world = null;
       try
       {
-        using (var stream = config.Open())
-        using (var reader = new StreamReader(stream))
+        using (config)
+        using (var reader = new StreamReader(config))
         {
           world = (ArchiveCustomWorld)new JsonSerializer().Deserialize(reader, typeof(ArchiveCustomWorld));
         }
@@ -445,9 +466,11 @@ namespace Bunject.NewYardSystem
         Logger.LogError("Archive " + Path.GetFileName(archivePath) + " config.json file could not be parsed: ");
         Logger.LogError(e.Message);
         Logger.LogError(e);
+        return null;
       }
 
       world.Archive = archive;
+      world.RootFolder = rootFolder;
 
       if (string.IsNullOrEmpty(world.Title))
         world.Title = "Untitled";

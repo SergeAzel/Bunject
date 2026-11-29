@@ -43,14 +43,14 @@ namespace Bunject.NewYardSystem.Levels.Archive
       LevelMetadata levelConfig = null;
 
       //Logger.LogInfo("Creating Level from: " + levelContentPath);
-      var configEntry = World.Archive.GetEntry(levelConfigPath);
+      var configStream = World.OpenEntry(levelConfigPath);
 
-      if (configEntry != null)
+      if (configStream != null)
       {
         try
         {
-          using (var stream = configEntry.Open())
-          using (var reader = new StreamReader(stream))
+          using (configStream)
+          using (var reader = new StreamReader(configStream))
           {
             levelConfig = (LevelMetadata)new JsonSerializer().Deserialize(reader, typeof(LevelMetadata));
           }
@@ -79,13 +79,13 @@ namespace Bunject.NewYardSystem.Levels.Archive
 
       if (string.IsNullOrEmpty(levelConfig.Content))
       {
-        var contentEntry = World.Archive.GetEntry(levelContentPath);
-        if (contentEntry != null)
+        var contentStream = World.OpenEntry(levelContentPath);
+        if (contentStream != null)
         {
           try
           {
-            using (var stream = contentEntry.Open())
-            using (var reader = new StreamReader(stream))
+            using (contentStream)
+            using (var reader = new StreamReader(contentStream))
             {
               content = reader.ReadToEnd();
             }
