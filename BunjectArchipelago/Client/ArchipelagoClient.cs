@@ -4,6 +4,7 @@ using Archipelago.MultiClient.Net.Enums;
 using Archipelago.MultiClient.Net.Helpers;
 using Archipelago.MultiClient.Net.MessageLog.Messages;
 using Archipelago.MultiClient.Net.Packets;
+using BepInEx;
 using Bunburrows;
 using Bunject.Archipelago.Client;
 using Bunject.Archipelago.UI;
@@ -24,19 +25,18 @@ namespace Bunject.Archipelago.Archipelago
 
     public static readonly Version ArchipelagoProtocolVersion = new Version(0, 6, 0);
 
-    public string Seed { get; private set; }
+    public string Seed => connection.Seed;
     public int Slot { get; private set; }
 
     public ArchipelagoOptions Options { get; private set; }
 
-    private ArchipelagoSession session;
-    private bool disposedValue;
+    private readonly ArchipelagoConnection connection;
+    private bool disposed;
 
     public HashSet<string> AllMissingTools = MissingToolsGenerator.Generate(true);
     public HashSet<string> MissingTools = null;
     public HashSet<string> ToolsFound = new HashSet<string>();
     public Dictionary<string, int> AllItemsFound = new Dictionary<string, int>();
-    private DeathLinkHandler deathLink;
     private TrapHandler trapHandler;
 
     public bool GoalAchieved { get; private set; } = false;
@@ -44,60 +44,77 @@ namespace Bunject.Archipelago.Archipelago
 
     public static ArchipelagoClient Connect(string hostName, string userName, string password)
     {
-      var session = ArchipelagoSessionFactory.CreateSession(hostName);
+      var client = new ArchipelagoClient(new ArchipelagoConnection(hostName, GameName, ArchipelagoProtocolVersion, userName, password));
 
-      var client = new ArchipelagoClient(session);
-
-      var loginResult = session.TryConnectAndLogin(GameName, userName, ItemsHandlingFlags.AllItems, version: ArchipelagoProtocolVersion, password: password, requestSlotData: true);
-      if (loginResult.Successful && loginResult is LoginSuccessful successful)
-      {
-        client.Options = ArchipelagoOptions.ParseSlotData(successful.SlotData);
-
-        if (!client.Options.IsWorldVersionCompatible)
-        {
-          var seedVersion = client.Options.world_version?.ToString() ?? "pre-0.2.0 (no world_version in slot_data)";
-          var supported = ArchipelagoOptions.SupportedWorldVersion;
-          var msg = $"APWorld version mismatch: seed is {seedVersion}, this BunjectArchipelago build "
-                  + $"targets {supported.Major}.{supported.Minor}.x. Continuing anyway — update the mod "
-                  + "if items, locations, or the goal misbehave.";
-          ArchipelagoPlugin.BepinLogger.LogWarning(msg);
-          ArchipelagoConsole.LogMessage(msg);
-        }
-        client.MissingTools = MissingToolsGenerator.Generate(client.Options.victory_condition != VictoryCondition.Credits);
-
-        client.Seed = session.RoomState.Seed;
-        client.Slot = successful.Slot;
-
-        client.trapHandler = new TrapHandler(client, session.DataStorage);
-
-        if (client.Options.death_link)
-          client.deathLink = new DeathLinkHandler(session.CreateDeathLinkService(), userName, client.Options, client.trapHandler);
-
-        client.CheckForGoldenFluff(false);
-
-        ArchipelagoConsole.LogMessage("Enabling Traps...");
-        client.trapHandler.Enable();
-
-        return client;
-      }
-      else
+      var loginResult = client.connection.Open();
+      if (!(loginResult is LoginSuccessful successful))
       {
         ArchipelagoConsole.LogMessage($"Failed to Connect: {loginResult}");
+        return null;
       }
 
-      return null;
+      client.Start(successful);
+      return client;
     }
 
-    private ArchipelagoClient(ArchipelagoSession session)
+    private void Start(LoginSuccessful successful)
     {
-      this.session = session;
-      session.Items.ItemReceived += OnItemReceieved;
+      var session = connection.Session;
 
-      session.MessageLog.OnMessageReceived += OnMessageReceived;
-      session.Socket.ErrorReceived += OnSessionErrorReceived;
-      session.Socket.SocketClosed += OnSessionSocketClosed;
+      Options = ArchipelagoOptions.ParseSlotData(successful.SlotData);
+
+      if (!Options.IsWorldVersionCompatible)
+      {
+        var seedVersion = Options.world_version?.ToString() ?? "pre-0.2.0 (no world_version in slot_data)";
+        var supported = ArchipelagoOptions.SupportedWorldVersion;
+        var msg = $"APWorld version mismatch: seed is {seedVersion}, this BunjectArchipelago build "
+                + $"targets {supported.Major}.{supported.Minor}.x. Continuing anyway — update the mod "
+                + "if items, locations, or the goal misbehave.";
+        ArchipelagoPlugin.BepinLogger.LogWarning(msg);
+        ArchipelagoConsole.LogMessage(msg);
+      }
+      MissingTools = MissingToolsGenerator.Generate(Options.victory_condition != VictoryCondition.Credits);
+
+      Slot = successful.Slot;
+
+      trapHandler = new TrapHandler(this, session.DataStorage);
+
+      if (Options.death_link)
+        StartDeathLink(session);
+
+      CheckForGoldenFluff(false);
+
+      ArchipelagoConsole.LogMessage("Enabling Traps...");
+      trapHandler.Enable();
+
+      connection.Watch();
+    }
+
+    private ArchipelagoClient(ArchipelagoConnection connection)
+    {
+      this.connection = connection;
+      connection.ItemReceived += OnItemReceieved;
+      connection.MessageReceived += OnMessageReceived;
 
       AllItemsFound[GoldenFluff] = 0;
+    }
+
+    private void StartDeathLink(ArchipelagoSession session)
+    {
+      ArchipelagoConsole.LogMessage("Deathlink starting");
+
+      var service = session.CreateDeathLinkService();
+      service.OnDeathLinkReceived += OnDeathLinkReceived;
+      service.EnableDeathLink();
+    }
+
+    private void OnDeathLinkReceived(DeathLink deathLink)
+    {
+      trapHandler.TrapRecieved(Options.death_link_behavior);
+
+      ArchipelagoPlugin.BepinLogger.LogMessage(deathLink.Cause.IsNullOrWhiteSpace()
+          ? $"Received Death Link from: {deathLink.Source}"
+          : deathLink.Cause);
     }
 
     public bool HasToolsForLevel(string level)
@@ -111,6 +128,7 @@ namespace Bunject.Archipelago.Archipelago
 
     public void NotifyBunnyCaptured(string bunny)
     {
+      var session = connection.Session;
       var locationId = session.Locations.GetLocationIdFromName(GameName, bunny);
 
       if (locationId != -1)
@@ -142,7 +160,7 @@ namespace Bunject.Archipelago.Archipelago
 
     public void SendMessage(string message)
     {
-      session.Socket.SendPacketAsync(new SayPacket { Text = message });
+      connection.Session.Socket.SendPacketAsync(new SayPacket { Text = message });
     }
 
     private void OnItemReceieved(ReceivedItemsHelper items)
@@ -205,7 +223,7 @@ namespace Bunject.Archipelago.Archipelago
     private void SetGoalAchieved()
     {
       GoalAchieved = true;
-      session.SetGoalAchieved();
+      connection.Session.SetGoalAchieved();
     }
 
     private void HandlePossibleTrap(string itemName)
@@ -226,63 +244,21 @@ namespace Bunject.Archipelago.Archipelago
       ArchipelagoConsole.LogMessage(message.ToString());
     }
 
-    private void OnSessionErrorReceived(Exception e, string message)
-    {
-      ArchipelagoPlugin.BepinLogger.LogError(e);
-      ArchipelagoConsole.LogMessage(message);
-    }
-
-    private void OnSessionSocketClosed(string reason)
-    {
-      ArchipelagoPlugin.BepinLogger.LogError($"Connection to Archipelago lost: {reason}");
-      session = null;
-    }
-
-
-    #region IDisposable Implementation
-    protected virtual void Dispose(bool disposing)
-    {
-      if (!disposedValue)
-      {
-        if (disposing) { }
-
-        try
-        {
-          trapHandler?.Disable();
-
-          if (session != null)
-          {
-            session.Items.ItemReceived -= OnItemReceieved;
-            session.MessageLog.OnMessageReceived -= OnMessageReceived;
-            session.Socket.ErrorReceived -= OnSessionErrorReceived;
-            session.Socket.SocketClosed -= OnSessionSocketClosed;
-
-            if (session.Socket.Connected)
-            {
-              Task.Run(() => session.Socket.DisconnectAsync().Wait());
-            }
-          }
-          session = null;
-        }
-        catch { /* Well, we tried */ }
-
-        disposedValue = true;
-      }
-    }
-
-    // // TODO: override finalizer only if 'Dispose(bool disposing)' has code to free unmanaged resources
-    // ~ArchipelagoClient()
-    // {
-    //     // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
-    //     Dispose(disposing: false);
-    // }
 
     public void Dispose()
     {
-      // Do not change this code. Put cleanup code in 'Dispose(bool disposing)' method
-      Dispose(disposing: true);
-      GC.SuppressFinalize(this);
+      if (disposed)
+        return;
+
+      disposed = true;
+
+      try
+      {
+        trapHandler?.Disable();
+
+        connection.Close();
+      }
+      catch { /* Well, we tried */ }
     }
-    #endregion
   }
 }
