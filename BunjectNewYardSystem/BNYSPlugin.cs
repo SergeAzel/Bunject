@@ -277,7 +277,14 @@ namespace Bunject.NewYardSystem
               if (!IsLoadable(world, configFile))
                 continue;
 
-              // TODO REPLACE THIS WITH BETTER. 
+              // Proxy worlds load their burrows from the web, not next to the config
+              if (world is WebWorld)
+              {
+                yield return world;
+                continue;
+              }
+
+              // TODO REPLACE THIS WITH BETTER.
               foreach (var burrow in world.Burrows)
               {
                 PatchBurrowDetails(directory, burrow);
@@ -454,6 +461,9 @@ namespace Bunject.NewYardSystem
 
     private WebWorld LoadProxyWorld(CustomWorld basis)
     {
+      if (!basis.ProxyURL.EndsWith("/"))
+        basis.ProxyURL += "/";
+
       var uri = new Uri(basis.ProxyURL);
       var configUri = new Uri(uri, "config.json");
 
