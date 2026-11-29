@@ -27,8 +27,6 @@ namespace Bunject.NewYardSystem.Utility
           var array = JArray.Load(reader);
           return new SurfaceCoordinate(array.Values<int>().ToArray());
         default:
-          Console.WriteLine("Uh oh!");
-          Console.WriteLine(Enum.GetName(typeof(JsonToken), reader.TokenType));
           break;
       }
       return new SurfaceCoordinate();
