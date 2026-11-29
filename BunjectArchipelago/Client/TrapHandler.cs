@@ -44,6 +44,23 @@ namespace Bunject.Archipelago.Client
       lastElevatorTrapDepth = maybeDepth ?? client.Options.elevator_trap_depth;
     }
 
+    //Not for the main thread, the read blocks
+    public void Reconnect(IDataStorageHelper dataStorage)
+    {
+      int? maybeDepth = dataStorage[Scope.Slot, nameof(ArchipelagoOptions.elevator_trap_depth)];
+
+      lock (depthLock)
+      {
+        dataStorageHelper = dataStorage;
+
+        //A trap that went off while we were offline never got its depth stored
+        if (maybeDepth > lastElevatorTrapDepth)
+          lastElevatorTrapDepth = maybeDepth.Value;
+        else
+          dataStorageHelper[Scope.Slot, nameof(ArchipelagoOptions.elevator_trap_depth)] = lastElevatorTrapDepth;
+      }
+    }
+
     public void TrapRecieved(Trap trap)
     {
       if (!enabled || client.GoalAchieved)
@@ -129,14 +146,19 @@ namespace Bunject.Archipelago.Client
       return new LevelIdentity((Bunburrows.Bunburrow)ElevatorTrapBunburrow.Instance.ID, GetElevatorTrapDepth());
     }
 
+    //Guards the depth and the data storage, the reconnect thread updates both while the main thread springs traps
+    private readonly object depthLock = new object();
     private int lastElevatorTrapDepth = 0;
     private int GetElevatorTrapDepth()
     {
-      lastElevatorTrapDepth += client.Options.elevator_trap_increment;
+      lock (depthLock)
+      {
+        lastElevatorTrapDepth += client.Options.elevator_trap_increment;
 
-      dataStorageHelper[Scope.Slot, nameof(ArchipelagoOptions.elevator_trap_depth)] = lastElevatorTrapDepth;
+        dataStorageHelper[Scope.Slot, nameof(ArchipelagoOptions.elevator_trap_depth)] = lastElevatorTrapDepth;
 
-      return lastElevatorTrapDepth;
+        return lastElevatorTrapDepth;
+      }
     }
   }
 

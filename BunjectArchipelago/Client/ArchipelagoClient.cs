@@ -99,7 +99,10 @@ namespace Bunject.Archipelago.Archipelago
       trapHandler = new TrapHandler(this, session.DataStorage);
 
       if (Options.death_link)
+      {
+        connection.Tags = new[] { "DeathLink" };
         StartDeathLink(session);
+      }
 
       ArchipelagoConsole.LogMessage("Enabling Traps...");
       trapHandler.Enable();
@@ -112,6 +115,21 @@ namespace Bunject.Archipelago.Archipelago
       this.connection = connection;
       connection.ItemsReceived += OnItemsReceived;
       connection.MessageReceived += OnMessageReceived;
+      connection.Reconnected += OnReconnected;
+    }
+
+    private void OnReconnected(ArchipelagoSession session)
+    {
+      trapHandler.Reconnect(session.DataStorage);
+
+      if (Options.death_link)
+        StartDeathLink(session);
+
+      SendCaptures();
+      if (GoalAchieved)
+        SendGoal();
+
+      ArchipelagoConsole.LogMessage("Reconnected to Archipelago.");
     }
 
     private void StartDeathLink(ArchipelagoSession session)
