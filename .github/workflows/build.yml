@@ -88,6 +88,7 @@ jobs:
           Copy-Item -Path ".\\BunjectArchipelago\\Deploy\\Bunject.Archipelago.dll" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectArchipelago\\Deploy\\Archipelago.MultiClient.Net.dll" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\Bunject.NewYardSystem.dll" -Destination ".\\Release\\"
+          Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\Bunject.NewYardSystem.Model.dll" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\SharpCompress.dll" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectNewYardSystem\\Deploy\\System.Text.Encoding.CodePages.dll" -Destination ".\\Release\\"
           Copy-Item -Path ".\\BunjectNewYardSystem\\Assets\\BNYS\\" -Destination ".\\Release\\BNYS\\" -Recurse

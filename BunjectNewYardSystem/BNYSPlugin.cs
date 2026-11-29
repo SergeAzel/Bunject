@@ -561,25 +561,25 @@ namespace Bunject.NewYardSystem
         {
           var target = burrows.FirstOrDefault(bb => bb.LocalName == burrow.BurrowModel.Links.Left);
           if (target != null)
-            burrow.GetLevels().AdjacentBunburrows.SetPart(Direction.Left, target.GetLevels());
+            burrow.GetLevels().AdjacentBunburrows.SetPart(Misc.Direction.Left, target.GetLevels());
         }
         if (!string.IsNullOrEmpty(burrow.BurrowModel.Links.Up))
         {
           var target = burrows.FirstOrDefault(bb => bb.LocalName == burrow.BurrowModel.Links.Up);
           if (target != null)
-            burrow.GetLevels().AdjacentBunburrows.SetPart(Direction.Up, target.GetLevels());
+            burrow.GetLevels().AdjacentBunburrows.SetPart(Misc.Direction.Up, target.GetLevels());
         }
         if (!string.IsNullOrEmpty(burrow.BurrowModel.Links.Right))
         {
           var target = burrows.FirstOrDefault(bb => bb.LocalName == burrow.BurrowModel.Links.Right);
           if (target != null)
-            burrow.GetLevels().AdjacentBunburrows.SetPart(Direction.Right, target.GetLevels());
+            burrow.GetLevels().AdjacentBunburrows.SetPart(Misc.Direction.Right, target.GetLevels());
         }
         if (!string.IsNullOrEmpty(burrow.BurrowModel.Links.Down))
         {
           var target = burrows.FirstOrDefault(bb => bb.LocalName == burrow.BurrowModel.Links.Down);
           if (target != null)
-            burrow.GetLevels().AdjacentBunburrows.SetPart(Direction.Down, target.GetLevels());
+            burrow.GetLevels().AdjacentBunburrows.SetPart(Misc.Direction.Down, target.GetLevels());
         }
       }
     }

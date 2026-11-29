@@ -16,6 +16,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BunjectExtractor", "Bunject
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BunjectArchipelago", "BunjectArchipelago\BunjectArchipelago.csproj", "{300A3868-0337-B32B-8D08-9D9DDC09DB3D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Model", "BunjectNewYardSystemModel\Model.csproj", "{3B6B9FDB-D9C5-4A76-964B-90595A1D90E9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "BNYS", "BNYS", "{42D515C5-A62A-46DB-B71C-7C1B421559CC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,9 +43,17 @@ Global
 		{300A3868-0337-B32B-8D08-9D9DDC09DB3D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{300A3868-0337-B32B-8D08-9D9DDC09DB3D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{300A3868-0337-B32B-8D08-9D9DDC09DB3D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B6B9FDB-D9C5-4A76-964B-90595A1D90E9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B6B9FDB-D9C5-4A76-964B-90595A1D90E9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B6B9FDB-D9C5-4A76-964B-90595A1D90E9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B6B9FDB-D9C5-4A76-964B-90595A1D90E9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{72607052-293C-42FA-B044-AED2841C5102} = {42D515C5-A62A-46DB-B71C-7C1B421559CC}
+		{3B6B9FDB-D9C5-4A76-964B-90595A1D90E9} = {42D515C5-A62A-46DB-B71C-7C1B421559CC}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {5D22E7BE-52B6-49E7-B1EF-37B05064AC5E}

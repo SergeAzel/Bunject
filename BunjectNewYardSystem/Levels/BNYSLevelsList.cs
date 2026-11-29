@@ -106,30 +106,80 @@ namespace Bunject.NewYardSystem.Levels
           var solution = new Solution();
           var t = HarmonyLib.Traverse.Create(solution);
           t.Field<Vector2Int>("position").Value = new Vector2Int(hint.PositionX, hint.PositionY);
-          t.Field<Misc.Direction>("orientation").Value = hint.Orientation;
+          t.Field<Misc.Direction>("orientation").Value = (Misc.Direction)hint.Orientation;
           return solution;
         }).ToList();
 
-      levelObject.TeleportPosition = levelConfig.ToTeleportPosition();
-      
+      levelObject.TeleportPosition = ToTeleportPosition(levelConfig);
+
       levelObject.Dialogues = new List<DialogueObject>();
       levelObject.OphelineDialogues = new List<NPCDialogueObject>();
       levelObject.HerbeDialogues = new List<NPCDialogueObject>();
-      
+
       if (levelConfig.Dialogues != null)
       {
-        levelObject.Dialogues = levelConfig.Dialogues.ConvertAll(dialogue => (DialogueObject)dialogue.ConvertToCustomDialogueObject());
+        levelObject.Dialogues = levelConfig.Dialogues.ConvertAll(dialogue => (DialogueObject)ToCustomDialogueObject(dialogue));
       }
-      
+
       if (levelConfig.OphelineDialogues != null)
       {
-        levelObject.OphelineDialogues = levelConfig.OphelineDialogues.ConvertAll(dialogue => dialogue.ConvertToNPCDialogueObject());
+        levelObject.OphelineDialogues = levelConfig.OphelineDialogues.ConvertAll(ToNPCDialogueObject);
       }
 
       if (levelConfig.HerbeDialogues != null)
       {
-        levelObject.HerbeDialogues = levelConfig.HerbeDialogues.ConvertAll(dialogue => dialogue.ConvertToNPCDialogueObject());
+        levelObject.HerbeDialogues = levelConfig.HerbeDialogues.ConvertAll(ToNPCDialogueObject);
       }
+    }
+
+    private static Vector2Int ToTeleportPosition(LevelMetadata levelConfig)
+    {
+      if (levelConfig.TeleportX.HasValue && levelConfig.TeleportY.HasValue)
+        return new Vector2Int(levelConfig.TeleportX.Value, levelConfig.TeleportY.Value);
+      return new Vector2Int(-1, -1);
+    }
+
+    // Need this ugly workaround so CustomDialogueObjects can be instantiated properly
+    private static CustomDialogueObject ToCustomDialogueObject(LevelDialogue dialogue)
+    {
+      var result = ScriptableObject.CreateInstance<CustomDialogueObject>();
+      if (dialogue.Lines != null)
+        result.DialogueLines = dialogue.Lines.ConvertAll(ToDialogueLine);
+      result.RequiresBunnyToPassBeforePlaying = dialogue.RequiresBunnyToPassBeforePlaying;
+      result.RequiresNoBunnyCaptureThisLevel = dialogue.RequiresNoBunnyCaptureThisLevel;
+      result.RequiresSpecificEntryDirection = dialogue.RequiresSpecificEntryDirection;
+      result.SpecificEntryDirection = (Misc.Direction)dialogue.SpecificEntryDirection;
+      result.RequiresBunnyAtSpecificRelativePosition = dialogue.RequiresBunnyAtSpecificRelativePosition;
+      result.SpecificBunnyRelativePositions = new List<Vector2Int>();
+      if (dialogue.SpecificBunnyRelativePositions != null)
+      {
+        foreach (var position in dialogue.SpecificBunnyRelativePositions)
+        {
+          if (position.Length > 1)
+            result.SpecificBunnyRelativePositions.Add(new Vector2Int(position[0], position[1]));
+        }
+      }
+      result.ShouldForceTurnPaqueretteAtStart = dialogue.ShouldForceTurnPaqueretteAtStart;
+      result.ForceTurnPaqueretteDirection = (Misc.Direction)dialogue.ForceTurnPaqueretteDirection;
+      return result;
+    }
+
+    private static DialogueLine ToDialogueLine(LevelDialogueLine line)
+    {
+      return new CustomDialogueLine() { Headshot = line.Headshot, Content = line.Content };
+    }
+
+    private static NPCDialogueObject ToNPCDialogueObject(LevelNPCDialogue dialogue)
+    {
+      var result = ScriptableObject.CreateInstance<NPCDialogueObject>();
+      result.name = "BNYS::" + dialogue.Name;
+      if (dialogue.Lines != null)
+        result.DialogueLines = dialogue.Lines.ConvertAll(ToDialogueLine);
+      result.RequiredCaptures = dialogue.RequiredCaptures;
+      result.RequiredBabies = dialogue.RequiredBabies;
+      result.RequiredHomeCaptures = dialogue.RequiredHomeCaptures;
+      result.ShouldOnlyPlayOnce = dialogue.ShouldOnlyPlayOnce;
+      return result;
     }
   }
 }

@@ -1,5 +1,4 @@
-﻿using Bunject.Levels;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
@@ -22,7 +21,7 @@ namespace Bunject.NewYardSystem.Model
     public int HellBunnyCount { get; set; }
     public int Depth { get; set; }
 
-    public BunburrowRequirements Requirements { get; set; } = new BunburrowRequirements();
+    public BurrowRequirements Requirements { get; set; } = new BurrowRequirements();
 
     public BurrowLinks Links { get; set; } = new BurrowLinks();
     public List<int> ElevatorDepths { get; set; } = new List<int>();

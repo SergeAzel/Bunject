@@ -41,7 +41,7 @@ namespace Bunject.NewYardSystem.Levels
 
     public static void LinkSurface(LevelObject shop, LevelObject rightOfShop)
     {
-      shop.SideLevels.SetPart(Direction.Right, rightOfShop);
+      shop.SideLevels.SetPart(Misc.Direction.Right, rightOfShop);
     }
 
     private static IEnumerable<LevelObject> GenerateLevels(LevelObject precedingLevel, CustomWorld world, Dictionary<string, BNYSModBunburrowBase> burrows)
@@ -101,12 +101,12 @@ namespace Bunject.NewYardSystem.Levels
 
       //Set empty / defaults
       level.BunburrowStyle = previousLevel.BunburrowStyle;
-      level.SideLevels.SetPart(Direction.Left, previousLevel);
+      level.SideLevels.SetPart(Misc.Direction.Left, previousLevel);
 
       //link up with previous
       if (previousLevel != null)
       {
-        previousLevel.SideLevels.SetPart(Direction.Right, level);
+        previousLevel.SideLevels.SetPart(Misc.Direction.Right, level);
       }
       return level;
     }

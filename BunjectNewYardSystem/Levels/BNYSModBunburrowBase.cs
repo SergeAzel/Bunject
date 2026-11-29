@@ -61,7 +61,24 @@ namespace Bunject.NewYardSystem.Levels
 
     public bool HasEntrance => BurrowModel.HasSurfaceEntry;
     public bool HasSign { get; private set; } = true;
-    public BunburrowRequirements Requirements => BurrowModel.Requirements;
+
+    private BunburrowRequirements requirements = null;
+    public BunburrowRequirements Requirements
+    {
+      get
+      {
+        if (requirements == null && BurrowModel.Requirements != null)
+        {
+          requirements = new BunburrowRequirements()
+          {
+            Bunnies = BurrowModel.Requirements.Bunnies,
+            Babies = BurrowModel.Requirements.Babies,
+            HomeCaptures = BurrowModel.Requirements.HomeCaptures
+          };
+        }
+        return requirements;
+      }
+    }
 
     private Vector2Int? customSignCoordinate;
     public Vector2Int? OverrideSignCoordinate()
