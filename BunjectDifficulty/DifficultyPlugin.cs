@@ -15,7 +15,7 @@ namespace Bunject.Difficulty
   {
     public const string pluginGuid = "sergedev.bunject.difficulty";
     public const string pluginName = "Bunject Difficulty";
-    public const string pluginVersion = "1.3.1";
+    public const string pluginVersion = "1.3.2";
 
     private CoreDifficultyTable coreTable;
 

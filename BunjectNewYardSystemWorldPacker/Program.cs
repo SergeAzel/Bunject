@@ -6,7 +6,7 @@ namespace Bunject.NewYardSystem.WorldPacker
   public static class Program
   {
     // Bump with the rest of the repo's versions
-    public const string BnysDependency = "BNYSmod-BNYS_mod-1.3.1";
+    public const string BnysDependency = "BNYSmod-BNYS_mod-1.3.2";
 
     public static int Main(string[] args)
     {
