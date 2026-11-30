@@ -164,7 +164,13 @@ namespace Bunject.NewYardSystem.Levels
       }
       result.ShouldForceTurnPaqueretteAtStart = dialogue.ShouldForceTurnPaqueretteAtStart;
       result.ForceTurnPaqueretteDirection = (Misc.Direction)dialogue.ForceTurnPaqueretteDirection;
-      result.ShouldPlayOnlyOncePerSave = dialogue.ShouldOnlyPlayOnce;
+
+      // Force ShouldOnlyPlayOnce on all dialogues with tools, it can lead to unexpected behaviour otherwise
+      // i.e. infinite tools
+      result.ShouldPlayOnlyOncePerSave = dialogue.ShouldOnlyPlayOnce || dialogue.Lines.Exists(line => (line.Tools.Traps > 0)
+                                                                                               || (line.Tools.Pickaxes > 0)
+                                                                                               || (line.Tools.Shovels > 0)
+                                                                                               || (line.Tools.Carrots > 0));
       return result;
     }
 
@@ -189,7 +195,12 @@ namespace Bunject.NewYardSystem.Levels
       result.RequiredCaptures = dialogue.RequiredCaptures;
       result.RequiredBabies = dialogue.RequiredBabies;
       result.RequiredHomeCaptures = dialogue.RequiredHomeCaptures;
-      result.ShouldOnlyPlayOnce = dialogue.ShouldOnlyPlayOnce;
+
+      // Again, force ShouldOnlyPlayOnce on all dialogues with tools
+      result.ShouldOnlyPlayOnce = dialogue.ShouldOnlyPlayOnce || dialogue.Lines.Exists(line => (line.Tools.Traps > 0)
+                                                                                        || (line.Tools.Pickaxes > 0)
+                                                                                        || (line.Tools.Shovels > 0)
+                                                                                        || (line.Tools.Carrots > 0));;
       return result;
     }
   }
