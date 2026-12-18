@@ -80,43 +80,16 @@ namespace Bunject.NewYardSystem.WorldPacker
 
     private void CheckLevels(Burrow burrow, string label, string diskDir)
     {
-      var dir = burrow.Directory;
       var missingLevel = new List<int>();
 
       for (var depth = 1; depth <= burrow.Depth; depth++)
       {
-        if (!TryAddLevel(dir, diskDir, depth))
+        if (!CheckLevel(diskDir, depth))
           missingLevel.Add(depth);
       }
 
       if (missingLevel.Count > 0)
-        Warnings.Add($"{label} has Depth {burrow.Depth} but directory '{dir}' has no level file for depth {string.Join(", ", missingLevel)}, and will not load correctly if entered.");
-    }
-
-    private bool TryAddLevel(string dir, string diskDir, int depth)
-    {
-      var jsonFile = Path.Combine(diskDir, $"{depth}.json");
-      var levelFile = Path.Combine(diskDir, $"{depth}.level");
-      var hasInlineContent = false;
-
-      if (File.Exists(jsonFile))
-      {
-        Entries.Add(new PackEntry { Name = $"{dir}/{depth}.json", Path = jsonFile });
-
-        var level = Read<LevelMetadata>(jsonFile, $"{dir}/{depth}.json", out var token, out var unknownFields);
-        if (level != null)
-        {
-          hasInlineContent = !string.IsNullOrEmpty(level.Content);
-          CheckLevel(level, token, unknownFields, $"{dir}/{depth}");
-        }
-      }
-
-      if (File.Exists(levelFile))
-      {
-        Entries.Add(new PackEntry { Name = $"{dir}/{depth}.level", Path = levelFile });
-        return true;
-      }
-      return hasInlineContent;
+        Warnings.Add($"{label} has Depth {burrow.Depth} but directory '{burrow.Directory}' has no level file for depth {string.Join(", ", missingLevel)}, and will not load correctly if entered.");
     }
   }
 }
