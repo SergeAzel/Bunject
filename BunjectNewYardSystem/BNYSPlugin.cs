@@ -190,7 +190,7 @@ namespace Bunject.NewYardSystem
       dialogue.name = "BNYS::TeleportAnywhereUnlock";
       dialogue.DialogueLines = new List<DialogueLine>
       {
-        new CustomDialogueLine { Headshot = "PaqueretteHappy", Content = "Teleport Powers Unlocked!" }
+        new CustomDialogueLine { Headshot = HeadshotManager.PaqueretteHappy, Content = "Teleport Powers Unlocked!" }
       };
 
       Traverse.Create(dialogue).Field("unlocksTeleportAnywhere").SetValue(true);
