@@ -514,13 +514,13 @@ namespace Bunject.NewYardSystem
       var cache = new CustomBunburrowCache();
       var burrows = new List<BNYSModBunburrowBase>();
 
-      foreach (var cachedBurrow in cache.CustomBurrows.Where(cb => cb.World == world.Title || string.IsNullOrEmpty(cb.World)))
+      foreach (var cachedBurrow in cache.CustomBurrows.Where(cb => cb.World == world.SaveKey || string.IsNullOrEmpty(cb.World)))
       {
         var burrowModel = world.Burrows.FirstOrDefault(b => b.Name == cachedBurrow.Name);
         if (burrowModel == null || burrows.Any(b => b.BurrowModel == burrowModel))
           continue;
 
-        cachedBurrow.World = world.Title;
+        cachedBurrow.World = world.SaveKey;
         cachedBurrow.Prefix = world.Prefix;
         cachedBurrow.Indicator = burrowModel.Indicator;
 
@@ -647,7 +647,7 @@ namespace Bunject.NewYardSystem
         //Now do our surface generation if it hasn't been done.
         GenerateSurfaceLevels(world);
 
-        BunjectAPI.LoadSave("BNYS", world.Title);
+        BunjectAPI.LoadSave("BNYS", world.SaveKey);
 
         CurrentCustomWorld = world;
       }
@@ -663,9 +663,9 @@ namespace Bunject.NewYardSystem
 
     internal void DeleteWorldSave(BNYSWorld world)
     {
-      if (SaveFileModUtility.PluginSaveExists("BNYS", world.Title))
+      if (SaveFileModUtility.PluginSaveExists("BNYS", world.SaveKey))
       {
-        File.Delete(SaveFileModUtility.GetPluginSaveFilePath("BNYS", world.Title));
+        File.Delete(SaveFileModUtility.GetPluginSaveFilePath("BNYS", world.SaveKey));
       }
     }
 

@@ -102,6 +102,9 @@ namespace Bunject.NewYardSystem.WorldPacker
       if (string.IsNullOrEmpty(World.Description))
         Warnings.Add("config.json has no Description. One will be generated for it.");
 
+      if (World.SaveVersion < 0)
+        Problems.Add("SaveVersion is negative. Use 0, or a positive number that goes up each time an update should start players on a fresh save.");
+
       if (!World.Enabled)
         Problems.Add("World has \"Enabled\": false, please change this to true before packaging.");
 

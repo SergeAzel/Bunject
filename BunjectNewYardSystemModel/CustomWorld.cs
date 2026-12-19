@@ -11,6 +11,7 @@ namespace Bunject.NewYardSystem.Model
     public string ProxyURL { get; set; }
     public bool Enabled { get; set; } = true;
     public bool LiveReloading { get; set; } = false;
+    public int SaveVersion { get; set; }
 
     /// <summary>
     /// When true, entering this world grants the vanilla "Teleport Anywhere" power
