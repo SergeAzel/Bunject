@@ -23,6 +23,8 @@ namespace Bunject.NewYardSystem.WorldPacker
     public List<string> Tiles { get; private set; }
 
     public bool Exists => Tiles != null;
+    public BunnyGroup Group => BunnyGroups.Resolve(Metadata?.BunnyGroup, Metadata?.IsHell == true, Metadata?.IsTemple == true);
+    public int BunnyCount => Tiles?.Count(tile => tile.StartsWith("B")) ?? 0;
 
     private LevelCheck(BurrowCheck burrow, int depth)
     {
@@ -76,6 +78,9 @@ namespace Bunject.NewYardSystem.WorldPacker
 
       if (Metadata.Difficulty < 0 || Metadata.Difficulty > MaxDifficulty)
         World.Warnings.Add($"Level {Where} Difficulty {Metadata.Difficulty} is outside 0-{MaxDifficulty}. It will show as {Math.Clamp(Metadata.Difficulty.Value, 0, MaxDifficulty)} stars.");
+
+      if (Metadata.BunnyGroup != null && !BunnyGroups.TryParse(Metadata.BunnyGroup, out _))
+        World.Problems.Add($"Level {Where} BunnyGroup '{Metadata.BunnyGroup}' isn't a known group. Use {string.Join(", ", Enum.GetNames(typeof(BunnyGroup)))}.");
 
       CheckCoordinates(token);
     }

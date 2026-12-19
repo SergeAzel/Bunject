@@ -1,4 +1,6 @@
-﻿using Bunject.Internal;
+﻿using Bunburrows;
+using Bunject.Internal;
+using Bunject.Levels;
 using Characters.Bunny.Data;
 using Computer.Opheline.Filters.Depth;
 using HarmonyLib;
@@ -13,7 +15,8 @@ namespace Bunject.Patches.BunnyIdentityPatches
       if (!__instance.Bunburrow.IsCustomBunburrow() || useSpecificDepth)
         return true;
 
-      if ((ToDepthFilter(__instance.GetDepthType()) & depthFilter) == 0)
+      var level = AssetsManager.LevelsLists[__instance.Bunburrow.ToBunburrowName()][__instance.InitialDepth];
+      if ((ToDepthFilter(level.GetBunnyGroup()) & depthFilter) == 0)
       {
         __result = false;
         return false;
@@ -24,14 +27,13 @@ namespace Bunject.Patches.BunnyIdentityPatches
       return true;
     }
 
-    private static DepthFilter ToDepthFilter(DepthType depthType)
+    private static DepthFilter ToDepthFilter(BunnyGroup group)
     {
-      switch (depthType)
+      switch (group)
       {
-        case DepthType.Temple:
+        case BunnyGroup.Temple:
           return DepthFilter.Temple;
-        case DepthType.Hell:
-        case DepthType.HellTemple:
+        case BunnyGroup.Hell:
           return DepthFilter.Hell;
         default:
           return DepthFilter.Regular;

@@ -105,6 +105,24 @@ namespace Bunject.NewYardSystem.WorldPacker
       var missingLevel = Levels.Where(level => !level.Exists).Select(level => level.Depth).ToList();
       if (missingLevel.Count > 0)
         World.Warnings.Add($"{Label} has Depth {Burrow.Depth} but directory '{Burrow.Directory}' has no level file for depth {string.Join(", ", missingLevel)}, and will not load correctly if entered.");
+      else
+        CheckBunnyCounts();
+    }
+
+    private void CheckBunnyCounts()
+    {
+      var counted = Levels.GroupBy(level => level.Group).ToDictionary(g => g.Key, g => g.Sum(level => level.BunnyCount));
+
+      CheckBunnyCount("UpperBunnyCount", Burrow.UpperBunnyCount, counted, BunnyGroup.Regular);
+      CheckBunnyCount("TempleBunnyCount", Burrow.TempleBunnyCount, counted, BunnyGroup.Temple);
+      CheckBunnyCount("HellBunnyCount", Burrow.HellBunnyCount, counted, BunnyGroup.Hell);
+    }
+
+    private void CheckBunnyCount(string field, int configured, Dictionary<BunnyGroup, int> counted, BunnyGroup group)
+    {
+      counted.TryGetValue(group, out var count);
+      if (configured != count)
+        World.Warnings.Add($"{Label} {field} is {configured} but its levels have {count} bunnies in that group.");
     }
   }
 }
