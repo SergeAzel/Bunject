@@ -1,0 +1,44 @@
+{
+  "Name": "His Deepest Temple",
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 0,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsHell": false,
+  "IsTemple": true,
+  "Style": "Temple",
+  "OphelineDialogues": [
+    {
+      "Name": "DeepestTemple1",
+      "Lines": [
+        {
+          "Headshot": "PaqueretteSurprised",
+          "Content": "<color=$ophelineColor>Ophéline</color>!"
+        },
+        {
+          "Headshot": "PaqueretteSurprised",
+          "Content": "I did it!"
+        },
+        {
+          "Headshot": "OphelineIdle",
+          "Content": "Great work!"
+        },
+        {
+          "Headshot": "OphelineSmirk",
+          "Content": "I might even be a little proud of you."
+        },
+        {
+          "Headshot": "PaqueretteHappy",
+          "Content": "Yes!!"
+        }
+      ],
+      "RequiredCaptures": 0,
+      "RequiredBabies": 0,
+      "RequiredHomeCaptures": 0,
+      "ShouldOnlyPlayOnce": false
+    }
+  ],
+  "Teleport": [ 13, 7 ]
+}

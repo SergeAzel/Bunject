@@ -1,0 +1,24 @@
+{
+  "Name": "his justice",
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 0,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsHell": false,
+  "IsTemple": true,
+  "Style": "Pink",
+  "Hints": [
+    {
+      "Position": [ 5, 3 ],
+      "Orientation": "Left"
+    },
+    {
+      "Position": [ 9, 5 ],
+      "Orientation": "Right"
+    }
+  ],
+  "Difficulty": 9,
+  "Teleport": [ 2, 1 ]
+}

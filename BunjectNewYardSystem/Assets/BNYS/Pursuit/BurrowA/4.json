@@ -1,13 +1,19 @@
 {
-  "Name": "Double",
-  "Style": "Temple",
-  "IsTemple": true,
+  "Difficulty": 6,
+  "Name": "Lease Violations",
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 2,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsTemple": false,
   "IsHell": false,
-  "Teleport": [ 11, 2 ],
+  "Teleport": [ 7, 4 ],
   "Hints": [
     {
-      "Position": [ 7, 1 ],
-      "Orientation": "Left"
+      "Position": [ 10, 7 ],
+      "Orientation": "Right"
     }
   ]
 }

@@ -1,0 +1,9 @@
+R{RD},W{LR},W{LR},W{LR},W{LRD},W{LR},W{LR},W{LR},W{LRD},W{LR},W{LRD},W{LR},W{LRD},W{LR},R{LD}
+R{UD},W,W,W,B{B},W,W,W,W{UD},W{RD},W{LU},!,W{UR},W{LD},R{UD}
+R{URD},W{LR},W{LR},T{B},T{K},T{KC},W{LR},W{LR},W{LUD},T{B},T{B},T,T{B},T{B},R{UD}
+R{UD},W,W,T{K},T{K},T{B},W,W,W{UD},T{B},T,T,T,T{B},R{UD}
+R{URD},W{LR},T{KC},T{K},T{B},T{K},T{K},W{LR},W{LUD},T,S,T,P2,T,R{LUD}
+R{UD},W,T{K},T{B},T{K},T{K},T{B},W,W{UD},T,T,T,T,T,R{UD}
+R{UD},T{K},T{B},T{K},T{K},T{B},T{K},T{KC},W{UD},T,T{B},T,T{B},T,R{UD}
+R{URD},T,T{T},T,R{LUR},T,T{T},T,W{LUD},T,T{B},T{B},T{B},A,R{UD}
+R{UR},W{LR},W{LR},W{LUR},W{LR},W{LUR},W{LR},W{LR},W{LUR},R{LR},R{LR},R{LR},R{LR},R{LR},R{LU}

@@ -1,13 +1,19 @@
 {
-  "Name": "Singularity",
-  "Style": "HellTemple",
+  "BunnyGroup": "Regular",
+  "Name": "Graveyard",
+  "Difficulty": 8,
+  "Style": "Spooky",
+  "Tools": {
+    "Pickaxes": 1,
+    "Shovels": 1
+  },
   "IsTemple": false,
   "IsHell": true,
-  "Teleport": [ 7, 1 ],
+  "Teleport": [ 7, 0 ],
   "Hints": [
     {
-      "Position": [ 6, 3 ],
-      "Orientation": "Up"
+      "Position": [ 1, 5 ],
+      "Orientation": "Down"
     }
   ]
 }

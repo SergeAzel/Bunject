@@ -1,17 +1,20 @@
 {
-  "Name": "Hay Bales",
   "DisableCaching": false,
+  "Difficulty": 3,
+  "Name": "Hay Bales",
   "Tools": {
     "Traps": 1,
-    "Pickaxes": 1
+    "Pickaxes": 1,
+    "Carrots": 0,
+    "Shovels": 0
   },
   "IsTemple": false,
   "IsHell": false,
   "Teleport": [ 2, 2 ],
-	"Hints": [
-		{
-			"Position": [13, 3],
-			"Orientation": "Down"
-		}
-	]
+  "Hints": [
+    {
+      "Position": [ 13, 3 ],
+      "Orientation": "Down"
+    }
+  ]
 }

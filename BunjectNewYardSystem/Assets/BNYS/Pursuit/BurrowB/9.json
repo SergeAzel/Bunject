@@ -1,6 +1,25 @@
 {
-    "Name": "Pursuit of a God",
-    "Style": "HellTemple",
-    "IsTemple": false,
-    "IsHell": true 
+  "Difficulty": 6,
+  "BunnyGroup": "Regular",
+  "Name": "Resolve",
+  "Style": "HellTemple",
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 1,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsTemple": true,
+  "IsHell": true,
+  "Teleport": [ 7, 3 ],
+  "Hints": [
+    {
+      "Position": [ 1, 2 ],
+      "Orientation": "Left"
+    },
+    {
+      "Position": [ 13, 2 ],
+      "Orientation": "Right"
+    }
+  ]
 }

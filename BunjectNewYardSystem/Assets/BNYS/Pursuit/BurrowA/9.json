@@ -1,6 +1,21 @@
 {
-    "Name": "Hall of Damnation",
-    "Style": "Void",
-    "IsTemple": false,
-    "IsHell": false 
+  "Difficulty": 7,
+  "BunnyGroup": "Regular",
+  "Name": "Apprehension",
+  "Style": "HellTemple",
+  "Tools": {
+    "Traps": 2,
+    "Pickaxes": 1,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsTemple": true,
+  "IsHell": true,
+  "Teleport": [ 7, 3 ],
+  "Hints": [
+    {
+      "Position": [ 4, 4 ],
+      "Orientation": "Left"
+    }
+  ]
 }

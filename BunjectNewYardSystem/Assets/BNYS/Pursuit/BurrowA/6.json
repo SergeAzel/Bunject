@@ -1,17 +1,21 @@
 {
-  "Name": "Graveyard",
-  "Style": "Spooky",
+  "Difficulty": 3,
+  "BunnyGroup": "Regular",
+  "Name": "Cauldron",
+  "Style": "HayHell",
   "Tools": {
     "Pickaxes": 1,
-    "Shovels": 1
+    "Traps": 0,
+    "Carrots": 0,
+    "Shovels": 0
   },
   "IsTemple": false,
   "IsHell": true,
-  "Teleport": [ 7, 0 ],
+  "Teleport": [ 4, 6 ],
   "Hints": [
     {
-      "Position": [ 1, 5 ],
-      "Orientation": "Down"
+      "Position": [ 5, 8 ],
+      "Orientation": "Right"
     }
   ]
 }

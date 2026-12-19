@@ -1,0 +1,21 @@
+{
+  "LiveReloading": true,
+  "Difficulty": 8,
+  "Name": "His Switchboard",
+  "Style": "Pink",
+  "IsTemple": true,
+  "IsHell": false,
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 1,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "Teleport": [ 9, 3 ],
+  "Hints": [
+    {
+      "Position": [ 5, 3 ],
+      "Orientation": "Left"
+    }
+  ]
+}

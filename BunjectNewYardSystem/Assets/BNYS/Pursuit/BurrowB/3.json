@@ -1,15 +1,19 @@
 {
-  "Name": "Fiddly Little Buns",
+  "Name": "Educational",
   "Tools": {
-    "Pickaxes": 1
+    "Traps": 0,
+    "Pickaxes": 0,
+    "Carrots": 0,
+    "Shovels": 0
   },
-  "IsTemple": false,
   "IsHell": false,
+  "IsTemple": false,
   "Teleport": [ 6, 4 ],
   "Hints": [
     {
-      "Position": [ 2, 2 ],
-      "Orientation": "Left"
+      "Position": [ 13, 1 ],
+      "Orientation": "Down"
     }
-  ]
+  ],
+  "Difficulty": 4
 }

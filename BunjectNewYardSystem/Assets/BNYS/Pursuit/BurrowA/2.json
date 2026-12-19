@@ -1,18 +1,19 @@
 {
-  "Name": "Circuit Breaker",
+  "Name": "Field Day",
   "Tools": {
     "Traps": 0,
-    "Pickaxes": 5,
+    "Pickaxes": 0,
     "Carrots": 0,
     "Shovels": 0
   },
-  "IsTemple": false,
   "IsHell": false,
-  "Teleport": [ 12, 6 ],
+  "IsTemple": false,
   "Hints": [
     {
-      "Position": [ 1, 7 ],
-      "Orientation": "Down"
+      "Position": [ 8, 5 ],
+      "Orientation": "Right"
     }
-  ]
+  ],
+  "Teleport": [ 12, 6 ],
+  "Difficulty": 2
 }

@@ -1,0 +1,21 @@
+{
+  "LiveReloading": true,
+  "Difficulty": 8,
+  "Name": "His Sacred Vessel",
+  "Style": "Pink",
+  "IsTemple": true,
+  "IsHell": false,
+  "Tools": {
+    "Traps": 1,
+    "Pickaxes": 2,
+    "Carrots": 0,
+    "Shovels": 1
+  },
+  "Hints": [
+    {
+      "Position": [ 6, 6 ],
+      "Orientation": "Down"
+    }
+  ],
+  "Teleport": [ 12, 6 ]
+}

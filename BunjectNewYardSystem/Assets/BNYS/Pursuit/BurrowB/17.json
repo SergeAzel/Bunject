@@ -1,0 +1,23 @@
+{
+  "Pillars": {
+    "HomeCaptures": 34
+  },
+  "Name": "his bunmas tree",
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 1,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsHell": false,
+  "IsTemple": true,
+  "Style": "Pink",
+  "Difficulty": 10,
+  "Teleport": [ 10, 4 ],
+  "Hints": [
+    {
+      "Position": [ 6, 6 ],
+      "Orientation": "Right"
+    }
+  ]
+}

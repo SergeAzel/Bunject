@@ -1,10 +1,21 @@
 {
-    "Name": "Resolve",
-    "Style": "HellTemple",
-    "Tools": 
+  "BunnyGroup": "Regular",
+  "Name": "Singularity",
+  "Difficulty": 4,
+  "Style": "HellTemple",
+  "IsTemple": false,
+  "IsHell": true,
+  "Teleport": [ 7, 1 ],
+  "Hints": [
     {
-        "Pickaxes": 2
-    },
-    "IsTemple": false,
-    "IsHell": true 
+      "Position": [ 6, 3 ],
+      "Orientation": "Up"
+    }
+  ],
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 0,
+    "Carrots": 0,
+    "Shovels": 0
+  }
 }
