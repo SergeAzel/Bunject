@@ -1,5 +1,6 @@
 {
   "Name": "Konigsberg",
+  "Difficulty": 2,
   "Tools": {
     "Traps": 1
   },

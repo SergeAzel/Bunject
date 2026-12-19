@@ -1,29 +1,19 @@
 {
-  "Name": "Seeing",
-  "Style": "Temple",
-  "IsTemple": true,
+  "Difficulty": 6,
+  "Name": "Fiddly Little Buns",
+  "Tools": {
+    "Pickaxes": 1,
+    "Traps": 0,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsTemple": false,
   "IsHell": false,
-  "Teleport": [ 4, 6 ],
   "Hints": [
     {
-      "Position": [ 7, 1 ],
+      "Position": [ 2, 2 ],
       "Orientation": "Left"
     }
   ],
-  "HerbeDialogues": [
-    {
-      "Name": "HerbeThisIsSoTrippy",
-      "Lines":
-      [
-        {
-          "Content": "Whoa",
-          "Headshot": "HerbeSmoked"
-        },
-        {
-          "Content": "This is so trippy",
-          "Headshot": "HerbeSmoked"
-        }
-      ]
-    }
-  ]
+  "Teleport": [ 3, 4 ]
 }

@@ -110,6 +110,17 @@ namespace Bunject.Patches.BunburrowExtensionPatches
     }
   }
 
+  [HarmonyPatch(typeof(BunburrowExtension), nameof(BunburrowExtension.ToValidBunburrowFilter))]
+  internal class ToValidBunburrowFilterPatch
+  {
+    private static BunburrowFilter Postfix(BunburrowFilter __result, Bunburrow bunburrow)
+    {
+      if (bunburrow.IsCustomBunburrow())
+        return BunburrowFilter.Everything;
+      return __result;
+    }
+  }
+
   [HarmonyPatch(typeof(BunburrowExtension), nameof(BunburrowExtension.GetBunburrowsInMapOrderList))]
   internal class GetBunburrowsInMapOrderListPatch
   {
@@ -152,18 +163,6 @@ namespace Bunject.Patches.BunburrowExtensionPatches
         {
           __result = false;
         }
-      }
-    }
-  }
-
-  [HarmonyPatch(typeof(BunburrowExtension), nameof(BunburrowExtension.ToValidBunburrowFilter))]
-  internal class ToValidBunburrowFilterPatch
-  {
-    private static void Postfix(ref BunburrowFilter __result)
-    {
-      if (__result == BunburrowFilter.None)
-      {
-        __result = BunburrowFilter.Void;
       }
     }
   }

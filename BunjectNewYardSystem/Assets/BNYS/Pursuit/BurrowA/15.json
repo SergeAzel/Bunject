@@ -1,0 +1,20 @@
+{
+  "Name": "his balance",
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 1,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsHell": false,
+  "IsTemple": true,
+  "Style": "Pink",
+  "Teleport": [ 4, 2 ],
+  "Difficulty": 9,
+  "Hints": [
+    {
+      "Position": [ 10, 3 ],
+      "Orientation": "Up"
+    }
+  ]
+}

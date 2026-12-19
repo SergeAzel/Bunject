@@ -1,0 +1,177 @@
+{
+  "Difficulty": 8,
+  "BunnyGroup": "Regular",
+  "Name": "Kevin's Challenge",
+  "Style": "HellTemple",
+  "IsTemple": true,
+  "IsHell": true,
+  "Teleport": [ 6, 4 ],
+  "Hints": [
+    {
+      "Position": [ 2, 1 ],
+      "Orientation": "Left"
+    }
+  ],
+  "OphelineDialogues": [
+    {
+      "Name": "KevinDiscovered",
+      "Lines": [
+        {
+          "Headshot": "PaqueretteSurprised",
+          "Content": "<color=$ophelineColor>Ophéline</color>?"
+        },
+        {
+          "Headshot": "PaqueretteSurprised",
+          "Content": "What are you doing here?"
+        },
+        {
+          "Headshot": "OphelineIdle",
+          "Content": "Oh hey <color=$pinkColor>Pâquerette</color>!"
+        },
+        {
+          "Headshot": "OphelineIdle",
+          "Content": "Finally made it to <color=$bunburrowColor>Kevin's</color> lair?"
+        },
+        {
+          "Headshot": "OphelineSmirk",
+          "Content": "But it looks like you're not done yet."
+        }
+      ],
+      "RequiredCaptures": 0,
+      "RequiredBabies": 0,
+      "RequiredHomeCaptures": 0,
+      "ShouldOnlyPlayOnce": true
+    },
+    {
+      "Name": "BundredPercent",
+      "Lines": [
+        {
+          "Headshot": "OphelineSwirly",
+          "Content": "You caught EVERYTHING?!"
+        },
+        {
+          "Headshot": "OphelineSwirly",
+          "Content": "Wow. Just wow."
+        },
+        {
+          "Headshot": "Bunbot",
+          "Content": "HEY"
+        },
+        {
+          "Headshot": "Bunbot",
+          "Content": "I-WANNA-CAPTURE-BUNNIES-TOO"
+        },
+        {
+          "Headshot": "OphelineFlushed",
+          "Content": "What are you even doing here???"
+        },
+        {
+          "Headshot": "Bunbot",
+          "Content": "NEVERMIND"
+        },
+        {
+          "Headshot": "Bunbot",
+          "Content": "PRETEND-I-WAS-NEVER-HERE"
+        },
+        {
+          "Headshot": "OphelineSwirly",
+          "Content": "..."
+        },
+        {
+          "Headshot": "OphelineSigh",
+          "Content": "Weird."
+        }
+      ],
+      "RequiredCaptures": 36,
+      "RequiredBabies": 0,
+      "RequiredHomeCaptures": 36,
+      "ShouldOnlyPlayOnce": true
+    },
+    {
+      "Name": "BundredPercentIdle",
+      "Lines": [
+        {
+          "Headshot": "PaqueretteSad",
+          "Content": "Now that I got everything what will I do now?"
+        },
+        {
+          "Headshot": "OphelineSmirk",
+          "Content": "So..."
+        },
+        {
+          "Headshot": "OphelineIdle",
+          "Content": "You can either try out other custom worlds..."
+        },
+        {
+          "Headshot": "OphelineIdle",
+          "Content": "Or you can go and make your own!"
+        },
+        {
+          "Headshot": "OphelineSmirk",
+          "Content": "Your choice."
+        },
+        {
+          "Headshot": "PaqueretteSmile",
+          "Content": "Can you tell me more about~"
+        },
+        {
+          "Headshot": "OphelineSigh",
+          "Content": "No."
+        },
+        {
+          "Headshot": "PaqueretteSad",
+          "Content": "Meanie"
+        }
+      ],
+      "RequiredCaptures": 36,
+      "RequiredBabies": 0,
+      "RequiredHomeCaptures": 36,
+      "ShouldOnlyPlayOnce": false
+    },
+    {
+      "Name": "KevinLairIdle",
+      "Lines": [
+        {
+          "Headshot": "OphelineIdle",
+          "Content": "Better get a move on, I bet there's more bunnies below!"
+        },
+        {
+          "Headshot": "PaqueretteHappy",
+          "Content": "More Bunnies!"
+        }
+      ],
+      "RequiredCaptures": 0,
+      "RequiredBabies": 0,
+      "RequiredHomeCaptures": 0,
+      "ShouldOnlyPlayOnce": false
+    }
+  ],
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 0,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "Dialogues": [
+    {
+      "Lines": [
+        {
+          "Headshot": "PaqueretteHappy",
+          "Content": "Alright <color=$bunburrowColor>Kevin</color>!"
+        },
+        {
+          "Headshot": "PaqueretteHappy",
+          "Content": "Challenge Accepted!"
+        }
+      ],
+      "RequiresBunnyToPassBeforePlaying": false,
+      "RequiresNoBunnyCaptureThisLevel": false,
+      "RequiresSpecificEntryDirection": false,
+      "SpecificEntryDirection": "Down",
+      "RequiresBunnyAtSpecificRelativePosition": false,
+      "SpecificBunnyRelativePositions": [],
+      "ShouldForceTurnPaqueretteAtStart": false,
+      "ForceTurnPaqueretteDirection": "Left"
+    }
+  ]
+}

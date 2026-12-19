@@ -137,12 +137,15 @@ namespace Bunject.NewYardSystem.Sources
       var clashes = 0;
       foreach (var world in loaded)
       {
-        if (Worlds.Any(w => string.Equals(w.Title, world.Title, StringComparison.OrdinalIgnoreCase)))
+        if (Worlds.Any(w => string.Equals(w.SaveKey, world.SaveKey, StringComparison.OrdinalIgnoreCase)))
         {
           clashes++;
-          plugin.Logger.LogWarning($"SKIPPED: World '{world.Title}' has the same title as a world already loaded, and would share its save.  ({sourceName})");
+          plugin.Logger.LogWarning($"SKIPPED: World '{world.Title}' has the same title and SaveVersion as a world already loaded, and would share its save.  ({sourceName})");
           continue;
         }
+
+        if (Worlds.Any(w => string.Equals(w.Title, world.Title, StringComparison.OrdinalIgnoreCase)))
+          plugin.Logger.LogWarning($"World '{world.Title}' has the same title as a world already loaded, but a different SaveVersion.  ({sourceName})");
 
         source.Worlds.Add(world);
       }

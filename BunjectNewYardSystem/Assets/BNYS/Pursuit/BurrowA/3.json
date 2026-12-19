@@ -1,17 +1,19 @@
 {
-  "Name": "Switchbacks",
+  "Difficulty": 4,
+  "Name": "Circuit Breaker",
   "Tools": {
-    "Traps": 1,
-    "Pickaxes": 1,
-    "Carrots": 1
+    "Traps": 0,
+    "Pickaxes": 5,
+    "Carrots": 0,
+    "Shovels": 0
   },
   "IsTemple": false,
   "IsHell": false,
-  "Teleport": [ 7, 4 ],
   "Hints": [
     {
-      "Position": [ 1, 1 ],
-      "Orientation": "Up"
+      "Position": [ 1, 7 ],
+      "Orientation": "Down"
     }
-  ]
+  ],
+  "Teleport": [ 12, 5 ]
 }

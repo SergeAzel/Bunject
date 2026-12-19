@@ -14,15 +14,14 @@ namespace Bunject.NewYardSystem.Levels
   internal class ContentValidator
   {
     /* Tiles restricted from use in BNYS custom levels:
-     *   A - Hole at the bottom of C-27
      *   N# - Burrow Entrance
-     *   P# - C-27 Pillar
+     *   P# - Pillar, other than P0-P2
      *   C - Cage in shop?
      *   X - Cage in shop?
      *   F - Fake bunny at start of game
      *   Y - SPOILERS
      */
-    private const string RESTRICTED_TILES = @"^(F|P[0-9]+|N[0-9]+|X|C|A|Y(?:{.*})?)|T\{\.*[PS].*\}$";
+    private const string RESTRICTED_TILES = @"^(F|P(?![0-2]$)[0-9]+|N[0-9]+|X|C|Y(?:{.*})?)|T\{\.*[PS].*\}$";
     private static readonly Regex restrictedTileRegex = new Regex(RESTRICTED_TILES);
 
     public static List<LevelValidationError> ValidateLevelContent(string content)

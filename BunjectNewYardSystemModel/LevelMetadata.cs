@@ -21,6 +21,10 @@ namespace Bunject.NewYardSystem.Model
 
     public int? Difficulty { get; set; }
 
+    public string BunnyGroup { get; set; }
+
+    public PillarLimits Pillars { get; set; }
+
     public string Content { get; set; }
 
     public bool IsWebLevel { get; set; }

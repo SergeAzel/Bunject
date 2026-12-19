@@ -1,13 +1,15 @@
 {
-  "Name": "Singularity",
-  "Style": "HellTemple",
+  "BunnyGroup": "Regular",
+  "Name": "Railyard",
+  "Difficulty": 5,
+  "Style": "ForgottenHell",
   "IsTemple": false,
   "IsHell": true,
-  "Teleport": [ 7, 1 ],
+  "Teleport": [ 12, 5 ],
   "Hints": [
     {
-      "Position": [ 6, 3 ],
-      "Orientation": "Up"
+      "Position": [ 13, 3 ],
+      "Orientation": "Right"
     }
   ]
 }

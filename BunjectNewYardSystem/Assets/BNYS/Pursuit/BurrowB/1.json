@@ -1,7 +1,11 @@
 {
+  "Difficulty": 1,
   "Name": "Big Fishy",
   "Tools": {
-    "Traps": 1
+    "Traps": 1,
+    "Pickaxes": 0,
+    "Carrots": 0,
+    "Shovels": 0
   },
   "IsTemple": false,
   "IsHell": false,
@@ -28,8 +32,8 @@
       "RequiresNoBunnyCaptureThisLevel": false,
       "RequiresSpecificEntryDirection": false,
       "SpecificEntryDirection": "Right",
-      "RequiresBunnyAtSpecificRelativePositions": false,
-      "SpecificBunnyRelativePositions": [  ],
+      "RequiresBunnyAtSpecificRelativePosition": false,
+      "SpecificBunnyRelativePositions": [],
       "ShouldForceTurnPaqueretteAtStart": true,
       "ForceTurnPaqueretteDirection": "Left"
     }

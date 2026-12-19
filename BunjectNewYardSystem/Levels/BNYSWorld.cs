@@ -20,6 +20,7 @@ namespace Bunject.NewYardSystem.Levels
     public CustomWorld Config { get; private set; }
 
     public string Title => Config.Title;
+    public string SaveKey => Config.SaveVersion <= 1 ? Title : $"{Title} v{Config.SaveVersion}";
     public string Prefix => Config.Prefix;
     public List<Burrow> Burrows => Config.Burrows;
     public List<SurfaceEntry> SurfaceEntries => Config.SurfaceEntries;

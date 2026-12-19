@@ -1,16 +1,21 @@
 {
-  "Name": "Cauldron",
-  "Style": "HayHell",
-  "Tools": {
-    "Pickaxes": 1
-  },
-  "IsTemple": false,
-  "IsHell": true,
-  "Teleport": [ 4, 6 ],
+  "Difficulty": 3,
+  "BunnyGroup": "Regular",
+  "Name": "Double",
+  "Style": "Temple",
+  "IsTemple": true,
+  "IsHell": false,
+  "Teleport": [ 11, 2 ],
   "Hints": [
     {
-      "Position": [ 5, 8 ],
-      "Orientation": "Right"
+      "Position": [ 7, 1 ],
+      "Orientation": "Left"
     }
-  ]
+  ],
+  "Tools": {
+    "Traps": 0,
+    "Pickaxes": 0,
+    "Carrots": 0,
+    "Shovels": 0
+  }
 }

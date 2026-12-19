@@ -1,0 +1,9 @@
+R,R,R,R,R,R,R,R,R,R,R,R,R,R,R
+T,T,T,T,T,T,T,T,T,T,T,T,T,T,R
+R{1},T,T,R{2},T,T,R{1},T,T,R{2},T,T,T,T,R
+T{B},T{B},T{B},T{B},T{B},T{B},T,T,T,T,T,T,T,T,R
+T,T,T,T,T,T,T,T,T,T,T{K},T,T,R{4},R
+T{B},T{B},T{B},T{B},T{B},T{B},T,T,T,T,T,T{K},T,T,R
+R{2},T,T,R{1},T,T,R{2},T,T,T,T,T,T{K},T,R
+T,T,T,T,T,T,T,T,T,T,R{7},T,T,S,R
+R,R,R,R,R,R,R,R,R,R,R,R,R,R,R

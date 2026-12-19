@@ -1,0 +1,46 @@
+{
+  "BunnyGroup": "Regular",
+  "Difficulty": 0,
+  "Name": "Abode of a God",
+  "Style": "HellTemple",
+  "Tools": {
+    "Pickaxes": 0,
+    "Traps": 0,
+    "Carrots": 0,
+    "Shovels": 0
+  },
+  "IsTemple": true,
+  "IsHell": true,
+  "Teleport": [ 7, 2 ],
+  "Dialogues": [
+    {
+      "Name": "SoClose",
+      "Lines": [
+        {
+          "Headshot": "PaqueretteSad",
+          "Content": "Stuck? Here?"
+        },
+        {
+          "Headshot": "PaqueretteSad",
+          "Content": "But I'm so close!"
+        },
+        {
+          "Headshot": "PaqueretteThinking",
+          "Content": "Hmmm..."
+        },
+        {
+          "Headshot": "PaqueretteHappy",
+          "Content": "Just kidding!"
+        },
+        {
+          "Headshot": "PaqueretteHappy",
+          "Content": "These walls won't stop me and my <color=$bunburrowColor>pickaxe</color> <size=$iconFontSize><sprite name=$pickaxe></size>!",
+          "Tools": {
+            "Pickaxes": 4
+          }
+        }
+      ],
+      "ShouldOnlyPlayOnce": true
+    }
+  ]
+}

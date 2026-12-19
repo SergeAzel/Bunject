@@ -1,0 +1,21 @@
+{
+  "LiveReloading": true,
+  "Difficulty": 10,
+  "Name": "In His Gardens",
+  "Style": "Pink",
+  "IsTemple": true,
+  "IsHell": false,
+  "Tools": {
+    "Pickaxes": 2,
+    "Shovels": 0,
+    "Carrots": 1,
+    "Traps": 1
+  },
+  "Hints": [
+    {
+      "Position": [ 2, 7 ],
+      "Orientation": "Down"
+    }
+  ],
+  "Teleport": [ 7, 4 ]
+}

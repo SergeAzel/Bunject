@@ -99,6 +99,8 @@ namespace Bunject.NewYardSystem.Levels
       levelObject.IsTemple = levelConfig.IsTemple;
       levelObject.IsHell = levelConfig.IsHell;
       levelObject.SetDifficulty(levelConfig.Difficulty);
+      levelObject.SetPillarLimits(ToPillarLimits(levelConfig.Pillars));
+      levelObject.SetBunnyGroup(ToBunnyGroup(levelConfig.BunnyGroup));
 
       levelObject.Content = levelConfig.Content;
 
@@ -132,6 +134,22 @@ namespace Bunject.NewYardSystem.Levels
       {
         levelObject.HerbeDialogues = levelConfig.HerbeDialogues.ConvertAll(ToNPCDialogueObject);
       }
+    }
+
+    private static Bunject.Levels.BunnyGroup? ToBunnyGroup(string name)
+    {
+      if (!BunnyGroups.TryParse(name, out var group))
+        return null;
+
+      return (Bunject.Levels.BunnyGroup)group;
+    }
+
+    private static Bunject.Levels.PillarLimits ToPillarLimits(Model.PillarLimits limits)
+    {
+      if (limits == null)
+        return null;
+
+      return new Bunject.Levels.PillarLimits { Bunnies = limits.Bunnies, Babies = limits.Babies, HomeCaptures = limits.HomeCaptures };
     }
 
     private static Vector2Int ToTeleportPosition(LevelMetadata levelConfig)

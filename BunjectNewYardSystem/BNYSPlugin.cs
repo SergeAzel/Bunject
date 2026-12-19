@@ -50,7 +50,7 @@ namespace Bunject.NewYardSystem
   {
     public const string pluginGuid = "sergedev.bunject.newyardsystem";
     public const string pluginName = "BNYS";
-    public const string pluginVersion = "1.3.2";
+    public const string pluginVersion = "1.4.0";
 
     public static string pluginsDirectory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location), @"..\"));
     public static string rootDirectory = Path.GetFullPath(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location));
@@ -190,7 +190,7 @@ namespace Bunject.NewYardSystem
       dialogue.name = "BNYS::TeleportAnywhereUnlock";
       dialogue.DialogueLines = new List<DialogueLine>
       {
-        new CustomDialogueLine { Headshot = "PaqueretteHappy", Content = "Teleport Powers Unlocked!" }
+        new CustomDialogueLine { Headshot = HeadshotManager.PaqueretteHappy, Content = "Teleport Powers Unlocked!" }
       };
 
       Traverse.Create(dialogue).Field("unlocksTeleportAnywhere").SetValue(true);
@@ -514,13 +514,13 @@ namespace Bunject.NewYardSystem
       var cache = new CustomBunburrowCache();
       var burrows = new List<BNYSModBunburrowBase>();
 
-      foreach (var cachedBurrow in cache.CustomBurrows.Where(cb => cb.World == world.Title || string.IsNullOrEmpty(cb.World)))
+      foreach (var cachedBurrow in cache.CustomBurrows.Where(cb => cb.World == world.SaveKey || string.IsNullOrEmpty(cb.World)))
       {
         var burrowModel = world.Burrows.FirstOrDefault(b => b.Name == cachedBurrow.Name);
         if (burrowModel == null || burrows.Any(b => b.BurrowModel == burrowModel))
           continue;
 
-        cachedBurrow.World = world.Title;
+        cachedBurrow.World = world.SaveKey;
         cachedBurrow.Prefix = world.Prefix;
         cachedBurrow.Indicator = burrowModel.Indicator;
 
@@ -647,7 +647,7 @@ namespace Bunject.NewYardSystem
         //Now do our surface generation if it hasn't been done.
         GenerateSurfaceLevels(world);
 
-        BunjectAPI.LoadSave("BNYS", world.Title);
+        BunjectAPI.LoadSave("BNYS", world.SaveKey);
 
         CurrentCustomWorld = world;
       }
@@ -663,9 +663,9 @@ namespace Bunject.NewYardSystem
 
     internal void DeleteWorldSave(BNYSWorld world)
     {
-      if (SaveFileModUtility.PluginSaveExists("BNYS", world.Title))
+      if (SaveFileModUtility.PluginSaveExists("BNYS", world.SaveKey))
       {
-        File.Delete(SaveFileModUtility.GetPluginSaveFilePath("BNYS", world.Title));
+        File.Delete(SaveFileModUtility.GetPluginSaveFilePath("BNYS", world.SaveKey));
       }
     }
 
