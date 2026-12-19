@@ -7,7 +7,7 @@ namespace Bunject.NewYardSystem.WorldPacker
 {
   public partial class WorldCheck
   {
-    private T Read<T>(string path, string name, out JToken token, out List<string> unknownFields) where T : class
+    internal T Read<T>(string path, string name, out JToken token, out List<string> unknownFields) where T : class
     {
       unknownFields = new List<string>();
       token = ParseObject(path, name);

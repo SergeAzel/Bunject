@@ -44,7 +44,7 @@ namespace Bunject.NewYardSystem.WorldPacker
         return;
 
       foreach (var burrow in World.Burrows)
-        CheckBurrow(burrow);
+        BurrowCheck.Run(this, burrow);
     }
 
     private bool ReadConfig(out JToken token)
