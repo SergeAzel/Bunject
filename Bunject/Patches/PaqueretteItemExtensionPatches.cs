@@ -72,6 +72,9 @@ namespace Bunject.Patches.PaqueretteItemExtensionPatches
     
     static bool CheckForItemsInDialogue(DialogueObject dialogue, Item item)
     {
+      if (dialogue.DialogueLines == null)
+        return false;
+
       foreach (var dialogueLine in dialogue.DialogueLines)
       {
         if (dialogueLine is CustomDialogueLine)

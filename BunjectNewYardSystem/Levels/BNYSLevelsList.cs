@@ -146,8 +146,7 @@ namespace Bunject.NewYardSystem.Levels
     {
       var result = ScriptableObject.CreateInstance<CustomDialogueObject>();
       result.name = "BNYS::" + dialogue.Name;
-      if (dialogue.Lines != null)
-        result.DialogueLines = dialogue.Lines.ConvertAll(ToDialogueLine);
+      result.DialogueLines = ToDialogueLines(dialogue.Lines);
       result.RequiresBunnyToPassBeforePlaying = dialogue.RequiresBunnyToPassBeforePlaying;
       result.RequiresNoBunnyCaptureThisLevel = dialogue.RequiresNoBunnyCaptureThisLevel;
       result.RequiresSpecificEntryDirection = dialogue.RequiresSpecificEntryDirection;
@@ -167,11 +166,15 @@ namespace Bunject.NewYardSystem.Levels
 
       // Force ShouldOnlyPlayOnce on all dialogues with tools, it can lead to unexpected behaviour otherwise
       // i.e. infinite tools
-      result.ShouldPlayOnlyOncePerSave = dialogue.ShouldOnlyPlayOnce || dialogue.Lines.Exists(line => (line.Tools.Traps > 0)
-                                                                                               || (line.Tools.Pickaxes > 0)
-                                                                                               || (line.Tools.Shovels > 0)
-                                                                                               || (line.Tools.Carrots > 0));
+      result.ShouldPlayOnlyOncePerSave = dialogue.ShouldOnlyPlayOnce || GivesTools(result.DialogueLines);
       return result;
+    }
+
+    private static List<DialogueLine> ToDialogueLines(List<LevelDialogueLine> lines)
+    {
+      if (lines == null)
+        return new List<DialogueLine>();
+      return lines.ConvertAll(ToDialogueLine);
     }
 
     private static DialogueLine ToDialogueLine(LevelDialogueLine line)
@@ -179,10 +182,15 @@ namespace Bunject.NewYardSystem.Levels
       return new CustomDialogueLine() { Headshot = line.Headshot, Content = line.Content, Tools = ToDialogueTools(line.Tools) };
     }
 
+    private static bool GivesTools(IEnumerable<DialogueLine> lines)
+    {
+      return lines.OfType<CustomDialogueLine>().Any(line => line.Tools.HasAny);
+    }
+
     private static DialogueTools ToDialogueTools(LevelTools tools)
     {
       if (tools == null)
-        return null;
+        return new DialogueTools();
       return new DialogueTools() { Traps = tools.Traps, Pickaxes = tools.Pickaxes, Shovels = tools.Shovels, Carrots = tools.Carrots };
     }
 
@@ -190,17 +198,13 @@ namespace Bunject.NewYardSystem.Levels
     {
       var result = ScriptableObject.CreateInstance<NPCDialogueObject>();
       result.name = "BNYS::" + dialogue.Name;
-      if (dialogue.Lines != null)
-        result.DialogueLines = dialogue.Lines.ConvertAll(ToDialogueLine);
+      result.DialogueLines = ToDialogueLines(dialogue.Lines);
       result.RequiredCaptures = dialogue.RequiredCaptures;
       result.RequiredBabies = dialogue.RequiredBabies;
       result.RequiredHomeCaptures = dialogue.RequiredHomeCaptures;
 
       // Again, force ShouldOnlyPlayOnce on all dialogues with tools
-      result.ShouldOnlyPlayOnce = dialogue.ShouldOnlyPlayOnce || dialogue.Lines.Exists(line => (line.Tools.Traps > 0)
-                                                                                        || (line.Tools.Pickaxes > 0)
-                                                                                        || (line.Tools.Shovels > 0)
-                                                                                        || (line.Tools.Carrots > 0));;
+      result.ShouldOnlyPlayOnce = dialogue.ShouldOnlyPlayOnce || GivesTools(result.DialogueLines);
       return result;
     }
   }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
 using Bunject.Dialogue;
@@ -58,23 +59,11 @@ namespace Bunject.Patches.FloorTilePatches
     private static bool TileHasToolDialogue(FloorTile tile)
     {
       if (!GameManager.CurrentLevel.BaseData.TryGetDialogue(tile.TriggersDialogue, out var dialogue))
-      {
         return false;
-      }
-      
-      foreach (var line in dialogue.DialogueLines)
-      {
-        if (line is CustomDialogueLine)
-        {
-          var customDialogueLine = (CustomDialogueLine)line;
-          var tools = customDialogueLine.Tools;
-          if ((tools.Traps > 0) || (tools.Pickaxes > 0) || (tools.Shovels > 0) || (tools.Carrots > 0))
-          {
-            return true;
-          }
-        }
-      }
-      return false;
+      if (dialogue.DialogueLines == null)
+        return false;
+
+      return dialogue.DialogueLines.OfType<CustomDialogueLine>().Any(line => line.Tools.HasAny);
     }
   }
 }

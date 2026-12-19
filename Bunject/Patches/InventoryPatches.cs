@@ -81,6 +81,9 @@ namespace Bunject.Patches.InventoryPatches
 
     private static void GiveDialogueTools(DialogueObject dialogue)
     {
+      if (dialogue.DialogueLines == null)
+        return;
+
       var traverse = Traverse.Create(GameManager.Inventory);
       foreach (var dialogueLine in dialogue.DialogueLines)
       {
